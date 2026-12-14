@@ -1,12 +1,31 @@
 # Miami Brawl (рабочее имя проекта «gta»)
 
-Godot 4.7.2, GDScript, рендерер Compatibility (нужен веб-экспорт). Окно 1280x720,
+Исходная версия Godot 4.7.2, проверено на Windows 11 с Godot 4.8 stable. GDScript, рендерер Compatibility (нужен веб-экспорт). Окно 1280x720,
 stretch `canvas_items`, aspect `keep`, фильтр текстур Linear. Главная сцена —
 `res://scenes/level/level.tscn` (строит текущий уровень из `Game`, с начала — тюремный корпус);
 `scenes/level/test_street.tscn` — отладочная улица без замков
 (запуск: `godot --path . res://scenes/level/test_street.tscn`);
 `scenes/level/level_preview.tscn` — снимки фонов всех уровней (см. «Проверка»);
-каркас `scenes/main/main.tscn` ждёт своего этапа. Бинарник: `/Applications/Godot.app/Contents/MacOS/Godot`.
+каркас `scenes/main/main.tscn` ждёт своего этапа.
+
+## Работа с Codex на Windows 11
+Открывать в Codex папку с project.godot. Выполнять команды из неё в PowerShell.
+Для запуска двойным щелчком использовать play.cmd. Нужен Python 3.10+ (проверено на 3.12).
+В примерах ниже вместо godot можно использовать `python -X utf8 tools/run_godot.py`
+без повторного `--path .`. Поиск движка идёт по переменной GODOT, затем по PATH
+(godot или godot4), затем на рабочем столе Windows (Godot_v4.8-stable_win64.exe
+или 4.7.2). Для другого расположения задать `$env:GODOT = 'D:\Godot\Godot.exe'`.
+Для работы с графикой нужны `python -m pip install Pillow numpy`.
+
+```powershell
+.\play.cmd --headless --import
+.\play.cmd --headless --quit-after 300
+.\play.cmd --headless --fixed-fps 60 --quit-after 36000 -- --autoplay --god-mode --level=5
+.\play.cmd
+```
+
+Проверять журнал даже при нулевом коде возврата. Известные предупреждения о запасных
+кадрах описаны в статусе этапа 7. Прохождение заканчивается на арене порта.
 
 ## Игра
 2D-битемап с прокруткой в духе классики жанра 90-х, Майами в комиксном стиле.
@@ -306,12 +325,12 @@ stretch `canvas_items`, aspect `keep`, фильтр текстур Linear. Гл�
   проверки: 6 фигур, все смотрят вправо, один персонаж, однотонный фон, без текста; у фонов — без людей и текста,
   пустой пол, прозрачность или чистый ключ) → вписать в `PLAN` в `tools/organize_inbox.py` и запустить его
   (только перемещает; занятое имя уходит в `_alternates`; дописывает `manifest.csv`) →
-  для фонов `python3 tools/process_backgrounds.py [уровень]` → `godot --headless --import --path .`.
-  Если поменялась линия пола main_a — `python3 tools/make_levels.py`. `.tres` править не нужно: пути уже прописаны.
+  для фонов `python -X utf8 tools/process_backgrounds.py [уровень]` → `godot --headless --import --path .`.
+  Если поменялась линия пола main_a — `python -X utf8 tools/make_levels.py`. `.tres` править не нужно: пути уже прописаны.
 - Спрайты персонажей нарезаны (этап 6.1, см. «Арт») и подключены к бойцам (этап 7, см. «Арт в игре»).
 
 ## Арт (этап 6.1): нарезка спрайтов
-`python3 tools/slice_sheets.py [персонаж ...] [--no-godot]` — листы `art_source/<персонаж>/<лист>.png`
+`python -X utf8 tools/slice_sheets.py [персонаж ...] [--no-godot]` — листы `art_source/<персонаж>/<лист>.png`
 (1536x1024, сетка 3x2, кадры 1..6 слева направо и сверху вниз, фон #00FF00, персонаж смотрит вправо) →
 `assets/sprites/<персонаж>/<анимация>_<NN>.png` + `assets/sprites/<персонаж>/<персонаж>.tres` (SpriteFrames).
 Нужны Pillow и numpy. Перезапуск безопасен: старые png персонажа удаляются, `.tres` пересобирается.
@@ -339,7 +358,7 @@ stretch `canvas_items`, aspect `keep`, фильтр текстур Linear. Гл�
   от стойки больше чем на 25% без `free_height`, фигура касается края холста, не влезает в кадр).
 - Отсутствующий лист — предупреждение, его анимации не попадают в `.tres`. Сейчас есть: героиня H1–H7 (все 12 анимаций),
   у копов и босса только E1 (`walk`); масштаб врагов пока по ходьбе — после появления E2 перезапустить скрипт.
-- Новый лист: положить через `_inbox` (см. «Ассеты») → `python3 tools/slice_sheets.py <персонаж>` → посмотреть превью
+- Новый лист: положить через `_inbox` (см. «Ассеты») → `python -X utf8 tools/slice_sheets.py <персонаж>` → посмотреть превью
   и отчёт → при необходимости `offsets` / `frame_size` в конфиге и перезапуск.
 
 ## Арт в игре (этап 7)
@@ -348,7 +367,7 @@ stretch `canvas_items`, aspect `keep`, фильтр текстур Linear. Гл�
   группа «Тело»: `hurtbox_rect` (в координатах бойца, смотрящего вправо), `shadow_radius`; «Победа»: `victory_time`.
 - `ActorSprite` (`scripts/actors/actor_sprite.gd`, узел `Visual/Sprite`): грузит SpriteFrames, масштаб и смещение — из
   метаданных `.tres` (`display_scale`, `sprite_offset`). **Масштаб всех персонажей — одно место:** `display_scale`
-  в `art_source/animations.json` → `python3 tools/slice_sheets.py`. `show_frame()` / `play_loop()` возвращают
+  в `art_source/animations.json` → `python -X utf8 tools/slice_sheets.py`. `show_frame()` / `play_loop()` возвращают
   `Shown`: FRAMES (своя анимация), FALLBACK (стоп-кадр замены), NONE (рисуется прямоугольник Body).
   О каждой недостающей анимации — одно предупреждение `Спрайт <персонаж>: нет анимации …` за запуск.
 - Состояния → анимации (имена как в `animations.json`). База (`Actor._update_animation`): HURT — `hurt` на `hurt_time`;
@@ -392,7 +411,7 @@ Movie Maker на этой машине пишет кадры, только по�
 ```
 godot --headless --path . --quit-after 300
 ```
-(`godot` = `/Applications/Godot.app/Contents/MacOS/Godot`) и добиваться вывода без ошибок
+Проверять журнал на ошибки загрузки
 и предупреждений скриптов.
 
 ## Статус

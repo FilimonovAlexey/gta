@@ -32,13 +32,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from imgutil import FigureCountError, chroma_key, detect_key, extract, find_figures, load, resize, save, to_image
+from run_godot import find_godot
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ART = os.path.join(ROOT, "art_source")
 CONFIG = os.path.join(ART, "animations.json")
 OUT = os.path.join(ROOT, "assets", "sprites")
 PREVIEW = os.path.join(ROOT, "tools", "preview")
-GODOT = os.environ.get("GODOT", "/Applications/Godot.app/Contents/MacOS/Godot")
 SHEET_COLS, SHEET_ROWS = 3, 2
 FIGURES_PER_SHEET = SHEET_COLS * SHEET_ROWS
 ## Масштаб превью-сетки и GIF относительно кадра.
@@ -88,7 +88,7 @@ def figure_metrics(pixels: np.ndarray, band: tuple[float, float]) -> tuple[int, 
 
 
 def preview_font() -> ImageFont.ImageFont:
-    for path in ("/System/Library/Fonts/Supplemental/Arial.ttf", "/Library/Fonts/Arial.ttf", "DejaVuSans.ttf"):
+    for path in ("arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf", "/Library/Fonts/Arial.ttf", "DejaVuSans.ttf"):
         try:
             return ImageFont.truetype(path, 13)
         except OSError:
@@ -297,17 +297,22 @@ class CharacterJob:
 
 
 def run_godot(specs: list[dict]) -> bool:
-    if not os.path.exists(GODOT):
-        print(f"внимание: Godot не найден ({GODOT}; путь — переменная GODOT), .tres не собраны")
+    engine = find_godot()
+    if not engine:
+        print("внимание: Godot не найден (путь — переменная GODOT), .tres не собраны")
         return False
     spec_path = os.path.join(PREVIEW, "sprite_frames_spec.json")
     with open(spec_path, "w", encoding="utf-8") as f:
         json.dump(specs, f, ensure_ascii=False, indent=1)
     print("Godot: импорт картинок…")
-    subprocess.run([GODOT, "--headless", "--path", ROOT, "--import"], capture_output=True, text=True)
+    command = [engine, "--headless", "--path", ROOT]
+    result = subprocess.run([*command, "--import"], capture_output=True, encoding="utf-8")
+    if result.returncode or "ERROR:" in result.stdout + result.stderr:
+        print(result.stdout, result.stderr)
+        return False
     print("Godot: сборка SpriteFrames…")
-    r = subprocess.run([GODOT, "--headless", "--path", ROOT, "--script", "res://tools/build_sprite_frames.gd",
-                        "--", f"--spec={spec_path}"], capture_output=True, text=True)
+    r = subprocess.run([*command, "--script", "res://tools/build_sprite_frames.gd",
+                        "--", f"--spec={spec_path}"], capture_output=True, encoding="utf-8")
     lines = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip() and not ln.startswith("Godot Engine")]
     for ln in lines:
         print("  " + ln)
