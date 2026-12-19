@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_attack")
 name = "uppercut"
+combo_step = 18.0
 damage = 16
 animation = &"uppercut"
 frame_durations = PackedFloat32Array(0.1, 0.08, 0.175, 0.175)

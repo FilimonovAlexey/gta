@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_attack")
 name = "cargo"
-damage = 19
+damage = 16
 animation = &""
 frame_durations = PackedFloat32Array(0.1, 0.14, 0.2)
 active_frames = PackedInt32Array(1)

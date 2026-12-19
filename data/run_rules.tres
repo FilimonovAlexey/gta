@@ -1,9 +1,35 @@
 [gd_resource type="Resource" script_class="RunRules" format=3]
 
 [ext_resource type="Script" path="res://scripts/core/run_rules.gd" id="1_rules"]
+[ext_resource type="Script" path="res://scripts/core/difficulty_profile.gd" id="2_mode"]
+
+[sub_resource type="Resource" id="story"]
+script = ExtResource("2_mode")
+title = "STORY"
+lives = 4
+damage_scale = 0.7
+attackers = 1
+strike_interval = 0.65
+
+[sub_resource type="Resource" id="arcade"]
+script = ExtResource("2_mode")
+title = "ARCADE"
+lives = 3
+damage_scale = 1.0
+attackers = 2
+strike_interval = 0.42
+
+[sub_resource type="Resource" id="expert"]
+script = ExtResource("2_mode")
+title = "EXPERT"
+lives = 2
+damage_scale = 1.2
+attackers = 2
+strike_interval = 0.12
 
 [resource]
 script = ExtResource("1_rules")
-lives = 3
+modes = Array[ExtResource("2_mode")]([SubResource("story"), SubResource("arcade"), SubResource("expert")])
+default_mode = 1
 respawn_delay = 1.0
 respawn_protection = 2.0

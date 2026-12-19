@@ -276,7 +276,8 @@ func _update_close_in(delta: float) -> void:
 	var dx: float = absf(offset.x)
 	var in_range: bool = dx <= data.attack_range and dx >= MIN_ATTACK_DISTANCE and absf(offset.y) <= ATTACK_DEPTH_TOLERANCE
 	if in_range and facing == -side and _target.can_be_hit() and not data.attacks.is_empty():
-		_set_state(State.ATTACK)
+		if _director == null or _director.try_start_strike():
+			_set_state(State.ATTACK)
 
 
 func _update_attack() -> void:

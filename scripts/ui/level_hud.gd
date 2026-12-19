@@ -120,12 +120,12 @@ func _draw_go() -> void:
 
 func _draw_tips() -> void:
 	var pad: bool = not Input.get_connected_joypads().is_empty()
-	var actions: Array[String] = ["STICK" if pad else "WASD", "X" if pad else "J", "A" if pad else "K"]
-	var verbs: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP"]
-	_tips.draw_colored_polygon(PackedVector2Array([Vector2(-219, -21), Vector2(233, -21),
-			Vector2(219, 21), Vector2(-233, 21)]), Color(INK, 0.93))
-	for i in 3:
-		var x: float = [-209.0, -70.0, 119.0][i]
+	var actions: Array[String] = ["STICK" if pad else "WASD", "X" if pad else "J", "A" if pad else "K", "Y" if pad else "L"]
+	var verbs: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "DODGE"]
+	_tips.draw_colored_polygon(PackedVector2Array([Vector2(-275, -21), Vector2(289, -21),
+			Vector2(275, 21), Vector2(-289, 21)]), Color(INK, 0.93))
+	for i in actions.size():
+		var x: float = [-265.0, -126.0, 63.0, 168.0][i]
 		var width: float = 60.0 if i == 0 else 28.0
 		_tips.draw_rect(Rect2(x, -13, width, 26), GOLD)
 		_tips.draw_string(FightPanel.LABEL, Vector2(x, 7), actions[i], HORIZONTAL_ALIGNMENT_CENTER, width, 19, INK)
@@ -137,7 +137,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not (event.is_action_pressed("move_right") or event.is_action_pressed("move_down")
 			or event.is_action_pressed("move_left") or event.is_action_pressed("move_up")
-			or event.is_action_pressed("attack") or event.is_action_pressed("jump")):
+			or event.is_action_pressed("attack") or event.is_action_pressed("jump") or event.is_action_pressed("special")):
 		return
 	set_process_unhandled_input(false)
 	var fade := create_tween()

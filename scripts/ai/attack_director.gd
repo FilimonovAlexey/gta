@@ -19,19 +19,31 @@ const GROUP: StringName = &"attack_director"
 var _holders: Array[Enemy] = []
 ## Враги, ждущие токена.
 var _requests: Array[Enemy] = []
+var _until_next_strike: float = 0.0
 
 
 func _ready() -> void:
+	max_attackers = mini(max_attackers, Game.difficulty.attackers)
 	add_to_group(GROUP)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_until_next_strike = maxf(0.0, _until_next_strike - delta)
 	_prune(_holders)
 	_prune(_requests)
 	while _holders.size() < max_attackers and not _requests.is_empty():
 		var best: Enemy = _pick_most_patient()
 		_requests.erase(best)
 		_holders.append(best)
+
+
+## Разводим именно начало замахов. Подходить с двух сторон можно одновременно.
+## Второй удар связки того же противника подчиняется своим таймингам.
+func try_start_strike() -> bool:
+	if _until_next_strike > 0.0:
+		return false
+	_until_next_strike = Game.difficulty.strike_interval
+	return true
 
 
 ## Встать в очередь за токеном (повторный вызов ничего не меняет).

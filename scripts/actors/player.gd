@@ -1,6 +1,6 @@
 class_name Player
 extends Actor
-## Героиня. Автомат поведения IDLE / WALK / JUMP / JUMP_ATTACK / LAND / ATTACK / PICKUP / VICTORY;
+## Героиня. Автомат поведения IDLE / WALK / JUMP / JUMP_ATTACK / LAND / ATTACK / PICKUP / VICTORY / DODGE;
 ## реакции на урон (HURT, KNOCKDOWN, …) ведёт базовый Actor.
 ##
 ## - Ходьба в 8 направлений; Input.get_vector нормирует диагональ.
@@ -11,8 +11,9 @@ extends Actor
 ##   как и combo_reset_time без нажатий.
 ## - Буфер: нажатие attack помнится stats.attack_buffer_time; следующий удар
 ##   серии начинается в конце активного окна предыдущего.
-## - Во время атаки ходить нельзя; разворот — только в момент начала удара.
-## - attack рядом с бонусом (Pickup) на той же глубине — подбор (PICKUP) вместо удара.
+## - Во время атаки свободно ходить нельзя. Разворот — только в момент начала удара.
+## - В зоне удара боец важнее подбора. Между попаданиями возможен небольшой шаг по x.
+## - special — уклонение по направлению ввода или в глубину, в том числе из лёгкого оглушения.
 ## - Снят замок сегмента (Events.segment_cleared) — VICTORY: анимация victory на stats.victory_time;
 ##   если героиня в этот момент бьёт или в воздухе — как только освободится. Движение,
 ##   удар или прыжок прерывают празднование после VICTORY_MIN_TIME.
@@ -22,7 +23,9 @@ extends Actor
 ## - После смерти уровень тратит жизнь и возвращает героиню на место. Бессмертие — Debug.god_mode,
 ##   R в режиме отладки воскрешает.
 
-enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY }
+signal dodge_changed(fraction: float)
+
+enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY, DODGE }
 
 ## Прыжок: сколько секунд от отталкивания показывается кадр 0 анимации jump.
 const JUMP_TAKEOFF_TIME: float = 0.1
@@ -75,6 +78,13 @@ var _combo_index: int = 0
 var _next_combo_index: int = 0
 ## Сколько прошло после конца последнего удара серии, с.
 var _combo_idle_time: float = 0.0
+var _combo_target: Enemy
+var _step_speed: float = 0.0
+var _dodge_pressed: bool = false
+var _dodge_direction: Vector2
+var _dodge_left: float = 0.0
+var _dodge_start: Vector2
+var _dodge_motion: Vector2
 ## Был ли уже удар в текущем прыжке.
 var _air_attack_used: bool = false
 ## Сколько ещё ждать возможности отпраздновать снятый замок, с (0 — не ждём).
@@ -94,6 +104,7 @@ func _ready() -> void:
 	health_changed.connect(_on_health_changed)
 	died.connect(_on_died)
 	Events.segment_cleared.connect(_on_segment_cleared)
+	Events.hit_landed.connect(_remember_target)
 
 
 func get_state_name() -> String:
@@ -104,6 +115,9 @@ func get_state_name() -> String:
 
 
 func _read_controls(delta: float) -> void:
+	if _dodge_left > 0.0:
+		_dodge_left = maxf(0, _dodge_left - delta)
+		dodge_changed.emit(1.0 - _dodge_left / stats.dodge_cooldown)
 	var attack_pressed: bool = false
 	if _autoplay:
 		attack_pressed = _read_bot_input(delta)
@@ -112,21 +126,32 @@ func _read_controls(delta: float) -> void:
 		if Engine.get_physics_frames() > Game.menu_closed_frame + 1:
 			if Input.is_action_just_pressed("jump"):
 				_jump_pressed = true
+			if Input.is_action_just_pressed("special") and _dodge_left <= 0:
+				_dodge_pressed = true
+				# За время хитстопа игрок может уже отпустить стик или клавишу.
+				_dodge_direction = _input_move.normalized()
 			attack_pressed = Input.is_action_just_pressed("attack")
 	if attack_pressed:
 		_attack_buffer = stats.attack_buffer_time
-	else:
+	elif _hitstop_time <= 0:
 		_attack_buffer = maxf(_attack_buffer - delta, 0.0)
 
 
 func _update_behavior(delta: float) -> void:
 	_state_time += delta
+	if _dodge_pressed:
+		_dodge_pressed = false
+		var after_hit: bool = state == State.ATTACK and attack_connected and get_attack_phase() >= AttackPhase.RECOVERY
+		if state in [State.IDLE, State.WALK] or after_hit:
+			_begin_dodge()
 	_victory_wait = maxf(_victory_wait - delta, 0.0)
 	if _victory_wait > 0.0 and (state == State.IDLE or state == State.WALK):
 		_victory_wait = 0.0
 		velocity = Vector2.ZERO
 		_set_state(State.VICTORY)
 	match state:
+		State.DODGE:
+			_move_dodge(delta)
 		State.VICTORY:
 			velocity = Vector2.ZERO
 			var wants_out: bool = _input_move != Vector2.ZERO or _jump_pressed or _attack_buffer > 0.0
@@ -136,16 +161,17 @@ func _update_behavior(delta: float) -> void:
 			_combo_idle_time += delta
 			if _combo_idle_time > stats.combo_reset_time:
 				_next_combo_index = 0
-			if _attack_buffer > 0.0 and _try_pickup():
-				_attack_buffer = 0.0
-			elif not combo.is_empty() and _consume_attack_press():
-				_start_combo_attack(_next_combo_index)
-			elif _jump_pressed:
+			if _jump_pressed:
 				# Скорость, набранная в этот кадр, остаётся на весь прыжок.
 				_walk_from_input()
 				start_jump()
 				_air_attack_used = false
+				_next_combo_index = 0
 				_set_state(State.JUMP)
+			elif _attack_buffer > 0.0 and _try_pickup():
+				_attack_buffer = 0.0
+			elif not combo.is_empty() and _consume_attack_press():
+				_start_combo_attack(_next_combo_index)
 			else:
 				_walk_from_input()
 				_set_state(State.IDLE if _input_move == Vector2.ZERO else State.WALK)
@@ -172,9 +198,77 @@ func _update_behavior(delta: float) -> void:
 	_jump_pressed = false
 
 
+func can_be_hit() -> bool:
+	if reaction == Reaction.HURT and _reaction_time < stats.hit_protection:
+		return false
+	if state == State.DODGE and _state_time < stats.dodge_protection:
+		return false
+	return super.can_be_hit()
+
+
+func _update_reaction() -> void:
+	# Уход из лёгкого оглушения разрешён только после хитстопа. Сбивание с ног не отменить.
+	if _dodge_pressed and reaction == Reaction.HURT:
+		_set_reaction(Reaction.NONE)
+		_begin_dodge()
+		_move_dodge(get_physics_process_delta_time())
+		return
+	_dodge_pressed = false
+	super._update_reaction()
+
+
+func _begin_dodge() -> void:
+	stop_attack()
+	_set_state(State.DODGE)
+	_dodge_pressed = false
+	_jump_pressed = false
+	_attack_buffer = 0.0
+	_next_combo_index = 0
+	_victory_wait = 0.0
+	_push_speed = 0.0
+	_combo_target = null
+	_dodge_left = stats.dodge_cooldown
+	_dodge_start = position
+	var direction: Vector2 = _dodge_direction
+	if direction == Vector2.ZERO:
+		direction = Vector2.UP if position.y > walk_bounds.get_center().y else Vector2.DOWN
+	_dodge_motion = direction * stats.dodge_distance
+	dodge_changed.emit(0.0)
+	Sound.effect(&"swing", -1)
+
+
+func _move_dodge(delta: float) -> void:
+	queue_redraw()
+	if _state_time >= stats.dodge_time:
+		velocity = Vector2.ZERO
+		_set_state(State.IDLE)
+		return
+	# Сначала быстрый уход, затем торможение. Обычное движение учитывает грязь и границы.
+	var start: float = 1.0 - _state_time / stats.dodge_time
+	var end: float = maxf(0, start - delta / stats.dodge_time)
+	velocity = _dodge_motion * (start * start - end * end) / delta
+
+
+func _draw() -> void:
+	if state != State.DODGE or not sprite.visible:
+		return
+	var trail: Vector2 = _dodge_start - position
+	var fade: float = 1.0 - _state_time / stats.dodge_time
+	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	for i in range(3, 0, -1):
+		draw_set_transform(trail * i * 0.28, 0, sprite.scale * Vector2(facing, 1))
+		draw_texture(texture, sprite.offset - texture.get_size() * 0.5, Color(0.23, 1, 0.91, fade * (4 - i) * 0.24))
+	draw_set_transform(Vector2.ZERO)
+	for i in 4:
+		var at := Vector2((i % 2) * 27 - 14, -17 - i * 23)
+		draw_line(at + trail * (0.51 + i * 0.14), at, Color(0.4, 1.0, 0.96, fade), 4, true)
+
+
 func _update_ground_attack() -> void:
-	velocity = Vector2.ZERO
 	var phase: AttackPhase = get_attack_phase()
+	velocity = Vector2.ZERO
+	if phase == AttackPhase.STARTUP:
+		_apply_step()
 	var can_chain: bool = attack_connected and _combo_index < combo.size() - 1
 	if phase >= AttackPhase.RECOVERY and can_chain and _consume_attack_press():
 		# Конец активного окна (или recovery) попавшего удара: сразу следующий.
@@ -192,17 +286,62 @@ func _start_combo_attack(index: int) -> void:
 	# Развернуться можно только между ударами — в момент начала очередного.
 	if not is_zero_approx(_input_move.x):
 		facing = 1 if _input_move.x > 0.0 else -1
+	_step_speed = _follow_up_speed(combo[index]) if index > 0 else 0.0
+	_combo_target = null
 	start_attack(combo[index])
+	_apply_step()
 	_set_state(State.ATTACK)
+
+
+func _remember_target(attacker: Actor, target: Actor, _attack: AttackData, _blocked: bool) -> void:
+	if attacker != self or state != State.ATTACK or not target is Enemy or not target.is_alive():
+		return
+	if not is_instance_valid(_combo_target) or absf(target.position.x - position.x) < absf(_combo_target.position.x - position.x):
+		_combo_target = target as Enemy
+
+
+func _follow_up_speed(attack: AttackData) -> float:
+	if not is_instance_valid(_combo_target) or not _combo_target.is_alive():
+		return 0.0
+	var offset: Vector2 = _combo_target.position - position
+	if absf(offset.y) > hitbox.depth_tolerance or attack.get_active_start() <= 0:
+		return 0.0
+	var step: float = clampf(offset.x * facing - stats.combo_spacing, 0, attack.combo_step)
+	return facing * step / attack.get_active_start()
+
+
+func _apply_step() -> void:
+	# Последний физический такт замаха может быть неполным. Не превышаем длину шага.
+	var remaining: float = current_attack.get_active_start() - get_attack_time()
+	velocity.x = _step_speed * clampf(remaining / get_physics_process_delta_time(), 0.0, 1.0)
+
+
+## Не даём лежащему бонусу перехватывать удар, если на линии есть доступная цель.
+func _enemy_in_reach() -> bool:
+	if combo.is_empty():
+		return false
+	var direction: int = facing if is_zero_approx(_input_move.x) else int(signf(_input_move.x))
+	var attack: AttackData = combo[_next_combo_index]
+	for node in get_tree().get_nodes_in_group(Enemy.GROUP):
+		var foe := node as Enemy
+		if foe == null or not foe.can_be_hit():
+			continue
+		var offset: Vector2 = foe.position - position
+		var gap: float = offset.x * direction
+		var reach: float = attack.hitbox_rect.end.x + foe.stats.hurtbox_rect.size.x * 0.5
+		if absf(offset.y) <= hitbox.depth_tolerance and gap >= 0.0 and gap <= reach:
+			return true
+	return false
 
 
 ## Подобрать бонус рядом (|dx| <= pickup_range_x, |dy| <= pickup_depth_tolerance).
 ## Возвращает true, если подобрала.
 func _try_pickup() -> bool:
 	var pickup: Pickup = _find_pickup_in_reach()
-	if pickup == null:
+	if pickup == null or _enemy_in_reach():
 		return false
 	velocity = Vector2.ZERO
+	_next_combo_index = 0
 	pickup.collect(self)
 	_set_state(State.PICKUP)
 	return true
@@ -221,6 +360,8 @@ func _find_pickup_in_reach() -> Pickup:
 
 func _animate_behavior() -> ActorSprite.Shown:
 	match state:
+		State.DODGE:
+			return show_animation_frame(&"pickup", 0)
 		State.WALK:
 			return play_walk_animation()
 		State.JUMP, State.JUMP_ATTACK:
@@ -261,6 +402,10 @@ func _on_landed() -> void:
 
 func _on_hit_taken() -> void:
 	_set_state(State.IDLE)
+	_combo_target = null
+	_dodge_pressed = false
+	_jump_pressed = false
+	queue_redraw()
 	_victory_wait = 0.0
 	_next_combo_index = 0
 	_attack_buffer = 0.0
@@ -295,6 +440,9 @@ func _on_revive_requested() -> void:
 
 func respawn() -> void:
 	_set_state(State.IDLE)
+	_dodge_pressed = false
+	_dodge_left = 0.0
+	dodge_changed.emit(1.0)
 	_state_time = 0.0
 	_attack_buffer = 0.0
 	_jump_pressed = false

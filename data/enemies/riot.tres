@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1_data")
-max_health = 110
+max_health = 80
 walk_speed_x = 160.0
 walk_speed_y = 100.0
 jump_velocity = 0.0

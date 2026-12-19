@@ -38,6 +38,8 @@ extends Resource
 @export var guard_break: bool = false
 ## Рывок вперёд в активное окно, px/с (0 — без рывка). Используется врагами.
 @export var lunge_speed: float = 0.0
+## Максимальный шаг за противником во время замаха после подтверждённого попадания.
+@export var combo_step: float = 0.0
 ## Нулевой радиус — обычный удар. Волна по земле задевает только внутри эллипса.
 @export var ground_radius: Vector2 = Vector2.ZERO
 

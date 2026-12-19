@@ -32,8 +32,10 @@ var score: int = 0:
 	set(value):
 		score = value
 		score_changed.emit(value)
+## Режим выбирают перед началом забега, при перезапуске он сохраняется.
+var difficulty: DifficultyProfile = RULES.modes[RULES.default_mode]
 ## Оставшиеся жизни героини.
-var lives: int = RULES.lives:
+var lives: int = difficulty.lives:
 	set(value):
 		lives = value
 		lives_changed.emit(value)
@@ -54,6 +56,11 @@ func _init() -> void:
 		if arg.begins_with("--level="):
 			direct_start = true
 			level_index = clampi(arg.get_slice("=", 1).to_int() - 1, 0, LEVELS.size() - 1)
+		if arg.begins_with("--difficulty="):
+			for mode in RULES.modes:
+				if mode.title == arg.trim_prefix("--difficulty=").to_upper():
+					difficulty = mode
+					lives = mode.lives
 	first_level = level_index
 
 
@@ -67,7 +74,7 @@ func start_run(index: int = 0) -> void:
 	menu_closed_frame = Engine.get_physics_frames()
 	first_level = index
 	score = 0
-	lives = RULES.lives
+	lives = difficulty.lives
 	load_level(index)
 
 

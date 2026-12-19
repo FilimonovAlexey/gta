@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Общая навигация для заставки, паузы и результата забега.
 ## Сама игра при открытом меню остаётся в дереве и полностью останавливается.
 
-enum Page { CLOSED, TITLE, PAUSE, CONTROLS, AUDIO, LOST, FINISHED, RESTART }
+enum Page { CLOSED, TITLE, PAUSE, CONTROLS, AUDIO, LOST, FINISHED, RESTART, DIFFICULTY }
 
 const POSTER: Texture2D = preload("res://assets/ui/title.png")
 const ENDING: Texture2D = preload("res://assets/ui/ending.png")
@@ -74,9 +74,15 @@ func _open(next: Page, initial: int = 0) -> void:
 	_start = Vector2(87, 353) if title_screen else Vector2(468, 278)
 	match page:
 		Page.TITLE:
-			_items = ["START GAME", "HOW TO PLAY", "AUDIO"]
+			_items = ["START GAME", "HOW TO PLAY", "AUDIO", "DIFFICULTY"]
 			if not OS.has_feature("web"):
 				_items.append("QUIT")
+		Page.DIFFICULTY:
+			_items.clear()
+			for mode in Game.RULES.modes:
+				_items.append(mode.title)
+			_chosen = Game.RULES.modes.find(Game.difficulty)
+			_start.y = 273
 		Page.PAUSE:
 			_items = ["RESUME", "HOW TO PLAY", "AUDIO", "RESTART RUN", "MAIN MENU"]
 		Page.CONTROLS:
@@ -100,7 +106,7 @@ func _open(next: Page, initial: int = 0) -> void:
 
 func _back() -> void:
 	match page:
-		Page.CONTROLS, Page.AUDIO, Page.RESTART:
+		Page.CONTROLS, Page.AUDIO, Page.RESTART, Page.DIFFICULTY:
 			_open(Page.TITLE if title_screen else Page.PAUSE, _from)
 		Page.PAUSE:
 			_open(Page.CLOSED)
@@ -112,7 +118,14 @@ func _back() -> void:
 func _activate() -> void:
 	var option: String = _items[_chosen]
 	Sound.effect(&"accept")
+	if page == Page.DIFFICULTY:
+		Game.difficulty = Game.RULES.modes[_chosen]
+		_back()
+		return
 	match option:
+		"DIFFICULTY":
+			_from = _chosen
+			_open(Page.DIFFICULTY)
 		"START GAME", "PLAY AGAIN":
 			_leaving = true
 			Game.start_run(Game.first_level if page == Page.LOST else 0)
@@ -273,6 +286,14 @@ func _heading() -> void:
 	match page:
 		Page.PAUSE:
 			text = "PAUSED"
+			_canvas.draw_string(LABEL, Vector2(x + 235, 211), Game.difficulty.title, HORIZONTAL_ALIGNMENT_RIGHT, 105, 24, MINT)
+		Page.DIFFICULTY:
+			text = "DIFFICULTY"
+			var mode: DifficultyProfile = Game.RULES.modes[_chosen]
+			var detail: String = "%d LIVES     /     %d%% DAMAGE TAKEN" % [mode.lives, roundi(mode.damage_scale * 100)]
+			_canvas.draw_string(TITLE, Vector2(x, 488), detail, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, GOLD)
+			var hint: String = "One attacker at a time." if mode.attackers == 1 else "Two attackers can close in at once."
+			_canvas.draw_string(LABEL, Vector2(x, 524), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
 		Page.AUDIO:
 			text = "AUDIO"
 		Page.RESTART:
@@ -287,17 +308,19 @@ func _heading() -> void:
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 41, GOLD)
 		Page.CONTROLS:
 			text = "HOW TO PLAY"
-			var keys: Array[String] = ["WASD", "J", "K", "K   +   J", "ESC"]
+			var keys: Array[String] = ["WASD", "J", "K", "K   +   J", "L", "ESC"]
 			if _pad:
-				keys = ["STICK", "X", "A", "A   +   X", "START"]
-			var actions: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "JUMP KICK", "PAUSE"]
+				keys = ["STICK", "X", "A", "A   +   X", "Y", "START"]
+			var actions: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "JUMP KICK", "DODGE / ESCAPE STUN", "PAUSE"]
 			for i in keys.size():
-				var at := Vector2(x, 283 + 42 * i)
+				var at := Vector2(x, 268 + 36 * i)
 				_canvas.draw_string(TITLE, at, keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
 				_canvas.draw_string(LABEL, at + Vector2(107, 0), actions[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, PAPER)
-			_canvas.draw_string(LABEL, Vector2(x, 500), "Chain four hits to finish with an uppercut.",
+			_canvas.draw_string(LABEL, Vector2(x, 484), "Chain four hits to finish with an uppercut.",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
-			_canvas.draw_string(LABEL, Vector2(x, 528), "Break a shield with an uppercut or jump kick.",
+			_canvas.draw_string(LABEL, Vector2(x, 511), "Break a shield with an uppercut or jump kick.",
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
+			_canvas.draw_string(LABEL, Vector2(x, 538), "Steer your dodge or let go to switch lanes.",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
 	_word(text, Vector2(x, 216), 71, PAPER)
 
@@ -315,6 +338,8 @@ func _row(i: int) -> void:
 				mark + Vector2(-14, 14)]), MINT)
 	var item: String = _items[i]
 	_canvas.draw_string(TITLE, origin + Vector2(22, 34), item, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 48, 31, tint)
+	if item == "DIFFICULTY":
+		_canvas.draw_string(LABEL, origin + Vector2(202, 32), Game.difficulty.title, HORIZONTAL_ALIGNMENT_RIGHT, 116, 24, tint if selected else MINT)
 	if item in ["MUSIC", "SOUND FX"]:
 		var enabled: bool = Sound.music_enabled if item == "MUSIC" else Sound.effects_enabled
 		_canvas.draw_string(LABEL, origin + Vector2(WIDTH - 90, 33), "ON" if enabled else "OFF",

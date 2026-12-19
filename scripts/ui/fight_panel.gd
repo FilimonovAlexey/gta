@@ -22,6 +22,8 @@ var _damage_tween: Tween
 var _intro: bool = false
 var _hits: int = 0
 var _chain_timer := Timer.new()
+var _shield_timer := Timer.new()
+var _dodge: float = 1.0
 
 
 func setup(data: LevelData, player: Player) -> void:
@@ -31,6 +33,10 @@ func setup(data: LevelData, player: Player) -> void:
 	_health = player.health
 	_trail = float(_health) / _maximum
 	player.health_changed.connect(_on_health_changed)
+	player.dodge_changed.connect(_on_dodge_changed)
+	add_child(_shield_timer)
+	_shield_timer.one_shot = true
+	_shield_timer.timeout.connect(queue_redraw)
 	add_child(_chain_timer)
 	_chain_timer.one_shot = true
 	_chain_timer.timeout.connect(_reset_chain)
@@ -52,14 +58,24 @@ func _on_intro_ended() -> void:
 
 ## Считаем только попадания по бойцам. Блок позволяет продолжить серию,
 ## но сам по себе счётчик не увеличивает.
-func _on_hit(attacker: Actor, target: Actor, _attack: AttackData, blocked: bool) -> void:
+func _on_hit(attacker: Actor, target: Actor, attack: AttackData, blocked: bool) -> void:
 	if target is Player:
 		_reset_chain()
 	elif attacker is Player and target is Enemy:
-		if not blocked:
+		if blocked:
+			_shield_timer.start(1.45)
+			queue_redraw()
+		else:
+			if attack.guard_break:
+				_shield_timer.stop()
 			_hits += 1
 			queue_redraw()
 		_chain_timer.start(target.stats.hit_chain_window)
+
+
+func _on_dodge_changed(fraction: float) -> void:
+	_dodge = fraction
+	queue_redraw()
 
 
 func _reset_chain() -> void:
@@ -111,6 +127,10 @@ func _draw() -> void:
 	if _data == null:
 		return
 	_draw_player()
+	if not _shield_timer.is_stopped():
+		var keys: String = "K + J" if Input.get_connected_joypads().is_empty() else "A + X"
+		_slant(211, 118, 164, 29, INK)
+		draw_string(LABEL, Vector2(222, 140), "SHIELD    /    " + keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, GOLD)
 	if _hits >= 2:
 		draw_set_transform(Vector2(32, 166), -0.08)
 		var combo: String = "%d HITS" % _hits
@@ -131,6 +151,12 @@ func _draw_player() -> void:
 	draw_string(LABEL, Vector2(170, 46), "%d / %d" % [_health, _maximum], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, PAPER)
 	draw_string(LABEL, Vector2(125, 98), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PAPER)
 	draw_string(TITLE, Vector2(180, 100), "%06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GOLD)
+	_slant(261, 79, 108, 26, INK)
+	_slant(264, 101, 92, 4, Color("#493247"))
+	if _dodge > 0.0:
+		_slant(264, 101, 92 * _dodge, 4, MINT)
+	var key: String = "L" if Input.get_connected_joypads().is_empty() else "Y"
+	draw_string(LABEL, Vector2(276, 97), key + "   DODGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, MINT if _dodge >= 1.0 else Color("#998da3"))
 	var ratio: float = float(_health) / _maximum
 	var fill: Color = MINT if ratio > 0.25 else PINK
 	_slant(126, 53, 234, 18, Color("#493247"))
@@ -142,8 +168,8 @@ func _draw_player() -> void:
 	for i in range(1, 10):
 		_slant(126 + 23.4 * i, 53, 2, 18, INK)
 	draw_string(LABEL, Vector2(266, 45), "LIVES", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
-	for i in Game.RULES.lives:
-		var w: float = 49.0 / Game.RULES.lives
+	for i in Game.difficulty.lives:
+		var w: float = 49.0 / Game.difficulty.lives
 		_slant(312 + w * i, 30, w - 3.0, 15, PINK if i < Game.lives else Color("#493247"))
 	_slant(22, 16, 92, 92, INK, 15)
 	_slant(26, 20, 84, 84, PAPER, 14)

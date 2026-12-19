@@ -58,6 +58,16 @@ extends Resource
 @export var attack_buffer_time: float = 0.15
 ## Через сколько секунд без нажатий серия сбрасывается к первому удару, с.
 @export var combo_reset_time: float = 0.4
+## Дистанция, на которой героиня прекращает шаг к цели во время серии.
+@export var combo_spacing: float
+## Короткая защита от нескольких попаданий в один момент.
+@export var hit_protection: float
+
+@export_group("Уклонение")
+@export var dodge_distance: Vector2
+@export var dodge_time: float
+@export var dodge_protection: float
+@export var dodge_cooldown: float
 
 @export_group("Подбор")
 ## Насколько близко по x к бонусу нужно стоять, чтобы подобрать, px.

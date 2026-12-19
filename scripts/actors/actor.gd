@@ -470,7 +470,10 @@ func is_moving() -> bool:
 func _receive_hit(attack: AttackData, origin_x: float, armored: bool) -> void:
 	# Куда отбрасывает: от атакующего.
 	var push_dir: int = 1 if global_position.x >= origin_x else -1
-	health = maxi(health - attack.damage, 1 if immortal else 0)
+	var damage: int = attack.damage
+	if team == Team.PLAYER and damage > 0:
+		damage = maxi(1, roundi(damage * Game.difficulty.damage_scale))
+	health = maxi(health - damage, 1 if immortal else 0)
 	health_changed.emit(health, stats.max_health)
 	_chain_hits = _chain_hits + 1 if _since_last_hit <= stats.hit_chain_window else 1
 	_since_last_hit = 0.0
