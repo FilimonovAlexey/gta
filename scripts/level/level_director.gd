@@ -51,9 +51,15 @@ func _ready() -> void:
 		return
 	camera.stop_reached.connect(_on_stop_reached)
 	_aim_camera()
-	if hud != null and not level_data.display_name.is_empty():
-		# Hud идёт в дереве после директора и ещё не готов — отложить.
-		hud.flash_banner.call_deferred("STAGE %d — %s" % [Game.level_index + 1, level_data.display_name], TITLE_TIME)
+	_release_x = camera.global_position.x
+	if hud != null:
+		get_tree().create_timer(TITLE_TIME).timeout.connect(_prompt_start)
+
+
+## В начале улица пуста. Если за время титра игрок ещё не пошёл, показываем направление.
+func _prompt_start() -> void:
+	if phase == Phase.MOVING and segment_index == 0 and camera.global_position.x - _release_x < GO_HIDE_DISTANCE:
+		hud.show_go()
 
 
 func _physics_process(delta: float) -> void:
@@ -97,7 +103,10 @@ func _on_stop_reached() -> void:
 		return
 	var segment: LevelSegment = level_data.segments[segment_index]
 	if not segment.banner_text.is_empty() and hud != null:
-		hud.show_banner(segment.banner_text)
+		if segment.is_boss_arena:
+			hud.show_banner(segment.banner_text)
+		else:
+			hud.flash_banner(segment.banner_text, TITLE_TIME)
 	if segment.is_boss_arena:
 		phase = Phase.BOSS
 		print("Арена босса (x = %d)" % segment.lock_x)

@@ -13,6 +13,9 @@ extends Node
 ## Героиня погибла (после падения и мигания).
 @warning_ignore("unused_signal")
 signal player_died
+## Подтверждённый контакт с целью, включая щит и разрушаемые предметы.
+@warning_ignore("unused_signal")
+signal hit_landed(attacker: Actor, target: Actor, attack: AttackData, blocked: bool)
 ## Враг побеждён (в начале падения); score — очки за него из EnemyData.
 @warning_ignore("unused_signal")
 signal enemy_defeated(score: int)

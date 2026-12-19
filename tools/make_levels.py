@@ -50,13 +50,14 @@ PROP_SPOTS = [(900.0, 0.2), (1750.0, 0.8), (2400.0, 0.3), (3300.0, 0.15), (3900.
 # Уровни по сюжету. placeholders: (sky, far, mid, main, front) — (стиль, цвет).
 LEVELS = [
     {"id": "cellblock", "name": "CELLBLOCK", "boss": False, "props": ("crate", "trash_bin"),
+     "main": ["escape_a.png", "escape_b.png", "escape_c.png"],
      "placeholders": [(SOLID, "141c1f"), (NONE, "1b2a2c"), (NONE, "2a3b3d"), (PLAIN, "4f7575"), (NONE, "0b1012")]},
     {"id": "yard", "name": "THE YARD", "boss": False, "props": ("crate", "trash_bin"),
      "placeholders": [(SOLID, "0d1228"), (NONE, "1a2238"), (NONE, "2b3348"), (PLAIN, "5a5f55"), (NONE, "0b0d14")]},
     {"id": "everglades", "name": "EVERGLADES", "boss": False, "props": ("crate", "trash_bin"),
      "placeholders": [(SOLID, "2d4a3e"), (NONE, "23402f"), (NONE, "2f5238"), (PLAIN, "4a4a48"), (NONE, "0f1a12")]},
     {"id": "ocean_drive", "name": "OCEAN DRIVE", "boss": False, "props": ("newspaper_box", "trash_bin"),
-     "placeholders": [(SKY, "2a1446"), (FAR, "4a2370"), (MID, "6b338c"), (STREET, "dba8b8"), (FRONT, "1f0f2e")]},
+     "placeholders": [(SKY, "2a1446"), (FAR, "4a2370"), (MID, "6b338c"), (STREET, "dba8b8"), (NONE, "1f0f2e")]},
     {"id": "port", "name": "THE PORT", "boss": True, "props": ("crate", "trash_bin"),
      "placeholders": [(SOLID, "f2a477"), (NONE, "c98a6a"), (NONE, "8a6a60"), (PLAIN, "7a7a80"), (NONE, "1a1a22")]},
 ]
@@ -109,10 +110,10 @@ def build(level: dict, floor_lines: dict) -> str:
             body += '\nbanner_text = "FINAL WAVE"'
         seg_refs.append(sub(f"Segment_{si}", body))
     if level["boss"]:
-        seg_refs.append(sub("Segment_boss", f'script = ExtResource("2_segment")\nlock_x = {ARENA_X}\nis_boss_arena = true\nbanner_text = "BOSS — TODO"'))
+        seg_refs.append(sub("Segment_boss", f'script = ExtResource("2_segment")\nlock_x = {ARENA_X}\nis_boss_arena = true\nbanner_text = "END OF DEMO"'))
 
     layer_specs = [("Sky", 0.05, ["sky.png"], False), ("Far", 0.2, ["far.png"], False), ("Mid", 0.5, ["mid.png"], False),
-                   ("Main", 1.0, ["main_a.png", "main_b.png", "main_c.png"], False),
+                   ("Main", 1.0, level.get("main", ["main_a.png", "main_b.png", "main_c.png"]), False),
                    ("Props", 1.25, [f"props_{i:02d}.png" for i in range(1, 7)], True)]
     layer_refs = []
     for (name, scroll, files, front), (style, col) in zip(layer_specs, level["placeholders"]):
@@ -155,7 +156,7 @@ def main() -> None:
             floor_lines = {k: v for k, v in json.load(f).items() if v}
     for level in LEVELS:
         path = os.path.join(ROOT, "data", "levels", level["id"] + ".tres")
-        with open(path, "w", encoding="utf-8") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(build(level, floor_lines))
         print(f"{path}: walk {floor_lines.get(level['id'], '—')}")
 

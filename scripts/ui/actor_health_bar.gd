@@ -1,16 +1,12 @@
 class_name ActorHealthBar
 extends Node2D
-## Временная тонкая полоска здоровья над бойцом (до появления HUD).
+## Полоска здоровья над врагом.
 ##
 ## Должна быть дочерним узлом Actor; слушает его сигнал health_changed.
 ## Положение задаётся position узла (над головой).
 
-const BACK_COLOR := Color(0.0, 0.0, 0.0, 0.6)
-const FULL_COLOR := Color(0.3, 0.9, 0.3)
-const EMPTY_COLOR := Color(0.95, 0.2, 0.15)
-
 ## Размер полоски, px.
-@export var bar_size: Vector2 = Vector2(64.0, 5.0)
+@export var bar_size: Vector2 = Vector2(62.0, 6.0)
 
 ## Доля оставшегося здоровья, 0..1.
 var _ratio: float = 1.0
@@ -22,6 +18,7 @@ func _ready() -> void:
 		push_error("ActorHealthBar: родитель не Actor")
 		return
 	actor.health_changed.connect(_on_health_changed)
+	actor.died.connect(hide)
 
 
 func _on_health_changed(current: int, maximum: int) -> void:
@@ -31,6 +28,10 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 func _draw() -> void:
 	var origin := Vector2(-bar_size.x * 0.5, 0.0)
-	draw_rect(Rect2(origin - Vector2.ONE, bar_size + Vector2.ONE * 2.0), BACK_COLOR)
+	draw_rect(Rect2(origin - Vector2(2, 2), bar_size + Vector2(4, 4)), FightPanel.INK)
 	if _ratio > 0.0:
-		draw_rect(Rect2(origin, Vector2(bar_size.x * _ratio, bar_size.y)), EMPTY_COLOR.lerp(FULL_COLOR, _ratio))
+		var color: Color = FightPanel.PINK.lerp(FightPanel.GOLD, _ratio)
+		draw_rect(Rect2(origin, Vector2(bar_size.x * _ratio, bar_size.y)), color)
+		draw_line(origin + Vector2.DOWN, origin + Vector2(bar_size.x * _ratio, 1), color.lightened(0.48))
+		for i in range(1, 4):
+			draw_rect(Rect2(origin + Vector2(bar_size.x * 0.25 * i, 0), Vector2(1, bar_size.y)), FightPanel.INK)

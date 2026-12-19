@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/knockdown_01.png" id="28_dwj2g"]
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/knockdown_02.png" id="29_fr1r5"]
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/knockdown_03.png" id="30_1dc1a"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/poses/pickup.png" id="31_uggq1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/uppercut_01.png" id="31_6ilfq"]
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/uppercut_02.png" id="32_uggq1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/uppercut_03.png" id="33_bqsi4"]
@@ -178,6 +179,14 @@ animations = [{
 }],
 "loop": 0,
 "name": &"knockdown",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("31_uggq1")
+}],
+"loop": 0,
+"name": &"pickup",
 "speed": 12.0
 }, {
 "frames": [{

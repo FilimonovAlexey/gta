@@ -229,7 +229,7 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s4_1"), SubResource("Wav
 script = ExtResource("2_segment")
 lock_x = 7360.0
 is_boss_arena = true
-banner_text = "BOSS — TODO"
+banner_text = "END OF DEMO"
 
 [sub_resource type="Resource" id="Layer_sky"]
 script = ExtResource("5_layer")

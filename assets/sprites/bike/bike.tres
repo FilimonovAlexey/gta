@@ -1,5 +1,11 @@
 [gd_resource type="SpriteFrames" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/windup.png" id="1_8w2cs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/strike.png" id="2_6ruoh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/idle.png" id="3_es4tq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/down.png" id="4_w3kuu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/fall.png" id="5_n8s6e"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/hurt.png" id="6_otvw7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bike/walk_01.png" id="1_6n3rx"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bike/walk_02.png" id="2_3il8b"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bike/walk_03.png" id="3_oj2ty"]
@@ -9,6 +15,64 @@
 
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_8w2cs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_6ruoh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_es4tq")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_w3kuu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_n8s6e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_otvw7")
+}],
+"loop": 0,
+"name": &"getup",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_otvw7")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_es4tq")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_otvw7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_n8s6e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_w3kuu")
+}],
+"loop": 0,
+"name": &"knockdown",
+"speed": 12.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("1_6n3rx")

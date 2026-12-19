@@ -1,5 +1,11 @@
 [gd_resource type="SpriteFrames" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/windup.png" id="1_f1faf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/strike.png" id="2_y71pj"]
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/idle.png" id="3_x57a8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/down.png" id="4_3sw8d"]
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/fall.png" id="5_mict3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/hurt.png" id="6_xkjb0"]
 [ext_resource type="Texture2D" path="res://assets/sprites/riot/walk_01.png" id="1_3inx4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/riot/walk_02.png" id="2_7g8jv"]
 [ext_resource type="Texture2D" path="res://assets/sprites/riot/walk_03.png" id="3_5q3pr"]
@@ -9,6 +15,64 @@
 
 [resource]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_f1faf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_y71pj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_x57a8")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_3sw8d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_mict3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_xkjb0")
+}],
+"loop": 0,
+"name": &"getup",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_xkjb0")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_x57a8")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_xkjb0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_mict3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_3sw8d")
+}],
+"loop": 0,
+"name": &"knockdown",
+"speed": 12.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("1_3inx4")

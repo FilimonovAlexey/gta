@@ -38,10 +38,11 @@ func _ready() -> void:
 		return
 	print("Уровень %d: %s (%s)" % [Game.level_index + 1, level_data.display_name, level_data.level_id])
 	build_backdrop(level_data, background, foreground)
-	var player := street.get_node_or_null("World/Player") as Actor
+	var player := street.get_node_or_null("World/Player") as Player
 	if player != null:
 		player.set_walk_bounds(street.get_walk_bounds())
 		player.position = player.walk_bounds.get_center() if not player.walk_bounds.has_point(level_data.player_start) else level_data.player_start
+		($Hud as LevelHud).setup(level_data, player)
 	_place_props()
 
 
@@ -52,6 +53,9 @@ static func build_backdrop(data: LevelData, back: Node2D, front: Node2D) -> void
 		var layer := BackgroundLayer.new()
 		layer.setup(layer_data, data.walk_top, data.walk_bottom, data.level_length)
 		(front if layer_data.in_front else back).add_child(layer)
+	var atmosphere := StageAtmosphere.new()
+	atmosphere.level_id = data.level_id
+	back.add_child(atmosphere)
 	if not data.arena_texture_path.is_empty() and ResourceLoader.exists(data.arena_texture_path) and not data.segments.is_empty():
 		var texture := load(data.arena_texture_path) as Texture2D
 		var arena := Sprite2D.new()

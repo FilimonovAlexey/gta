@@ -286,13 +286,31 @@ class CharacterJob:
         return cell.convert("RGB")
 
     def spec(self) -> dict:
+        # Отдельные позы уже выровнены по опоре. Нарезка листов их не трогает.
+        # Полные анимации из art_source имеют приоритет над короткими.
+        animations = self.animations.copy()
+        existing = {a["name"] for a in animations}
+        for anim, poses in {
+            "idle": ["idle"],
+            "attack": ["windup", "strike", "idle"],
+            "hurt": ["hurt"],
+            "knockdown": ["hurt", "fall", "down"],
+            "getup": ["down", "fall", "hurt"],
+            "pickup": ["pickup"],
+        }.items():
+            if anim in existing or not all(os.path.isfile(os.path.join(self.out_dir, "poses", p + ".png")) for p in poses):
+                continue
+            animations.append({
+                "name": anim, "loop": anim == "idle", "fps": self.cfg["fps"],
+                "frames": [f"res://assets/sprites/{self.name}/poses/{p}.png" for p in poses],
+            })
         return {
             "name": self.name,
             "out": f"res://assets/sprites/{self.name}/{self.name}.tres",
             "frame_size": [self.frame_w, self.frame_h],
             "pivot": list(self.pivot),
             "display_scale": float(self.cfg["display_scale"]),
-            "animations": self.animations,
+            "animations": animations,
         }
 
 

@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/level/level_director.gd" id="14_level_director"]
 [ext_resource type="Script" path="res://scripts/level/street_debug_overlay.gd" id="15_overlay"]
 [ext_resource type="Script" path="res://scripts/ui/level_hud.gd" id="16_hud"]
+[ext_resource type="Script" path="res://scripts/level/combat_effects.gd" id="17_combat"]
 
 [node name="Level" type="Node2D"]
 script = ExtResource("1_level")
@@ -36,6 +37,9 @@ y_sort_enabled = true
 position = Vector2(300, 560)
 
 [node name="Foreground" type="Node2D" parent="."]
+
+[node name="CombatEffects" type="Node2D" parent="."]
+script = ExtResource("17_combat")
 
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target", "street")]
 position = Vector2(640, 360)

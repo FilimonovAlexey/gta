@@ -52,7 +52,7 @@ const BLINK_PERIOD: float = 0.06
 ## Минимальная длительность белой вспышки при попадании, с.
 const FLASH_MIN_TIME: float = 0.06
 ## Цвет вспышки при попадании; альфа — сила подмешивания в шейдере (flash_amount).
-const FLASH_COLOR := Color(1.0, 1.0, 1.0, 0.85)
+const FLASH_COLOR := Color(1.0, 1.0, 1.0, 0.62)
 ## Вспышка при блоке щитом.
 const BLOCK_FLASH_COLOR := Color(0.35, 0.6, 1.0, 0.75)
 ## Общий шейдер вспышки и мигания.
@@ -618,8 +618,10 @@ func _check_hits() -> void:
 	var attack: AttackData = current_attack
 	var connected: bool = false
 	for target in targets:
-		if target.take_hit(attack, self) != HitResult.IGNORED:
+		var result: HitResult = target.take_hit(attack, self)
+		if result != HitResult.IGNORED:
 			connected = true
+			Events.hit_landed.emit(self, target, attack, result == HitResult.BLOCKED)
 	if connected:
 		attack_connected = true
 		freeze(attack.hitstop)

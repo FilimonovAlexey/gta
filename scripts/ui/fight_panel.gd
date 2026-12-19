@@ -1,0 +1,175 @@
+class_name FightPanel
+extends Node2D
+## Постоянная часть интерфейса. Значения берём у бойца и из событий уровня.
+
+const TITLE: Font = preload("res://assets/fonts/BarlowCondensed-BlackItalic.ttf")
+const LABEL: Font = preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
+const PORTRAIT: Texture2D = preload("res://assets/ui/heroine.png")
+const INK := Color("#100e20")
+const PAPER := Color("#fff7df")
+const MINT := Color("#43f6cd")
+const GOLD := Color("#ffcf45")
+const PINK := Color("#ff3566")
+
+var _data: LevelData
+var _health: int
+var _maximum: int
+var _trail: float
+var _score: int
+var _cleared: int = 0
+var _wave: String = ""
+var _damage_tween: Tween
+var _intro: bool = false
+var _hits: int = 0
+var _chain_timer := Timer.new()
+
+
+func setup(data: LevelData, player: Player) -> void:
+	_data = data
+	_score = Game.score
+	_maximum = player.stats.max_health
+	_health = player.health
+	_trail = float(_health) / _maximum
+	player.health_changed.connect(_on_health_changed)
+	add_child(_chain_timer)
+	_chain_timer.one_shot = true
+	_chain_timer.timeout.connect(_reset_chain)
+	Events.hit_landed.connect(_on_hit)
+	Game.score_changed.connect(_on_score_changed)
+	Events.wave_started.connect(_on_wave)
+	Events.segment_cleared.connect(_on_clear)
+	if not data.display_name.is_empty():
+		_intro = true
+		get_tree().create_timer(LevelDirector.TITLE_TIME).timeout.connect(_on_intro_ended)
+	queue_redraw()
+
+
+func _on_intro_ended() -> void:
+	_intro = false
+	queue_redraw()
+
+
+## Считаем только попадания по бойцам. Блок позволяет продолжить серию,
+## но сам по себе счётчик не увеличивает.
+func _on_hit(attacker: Actor, target: Actor, _attack: AttackData, blocked: bool) -> void:
+	if target is Player:
+		_reset_chain()
+	elif attacker is Player and target is Enemy:
+		if not blocked:
+			_hits += 1
+			queue_redraw()
+		_chain_timer.start(target.stats.hit_chain_window)
+
+
+func _reset_chain() -> void:
+	_hits = 0
+	queue_redraw()
+
+
+func _on_health_changed(value: int, maximum: int) -> void:
+	_health = value
+	_maximum = maximum
+	var ratio: float = float(value) / maximum
+	if _damage_tween != null:
+		_damage_tween.kill()
+	if ratio < _trail:
+		_damage_tween = create_tween()
+		_damage_tween.tween_method(_set_trail, _trail, ratio, 0.32).set_delay(0.18)
+	else:
+		_trail = ratio
+	queue_redraw()
+
+
+func _set_trail(value: float) -> void:
+	_trail = value
+	queue_redraw()
+
+
+func _on_score_changed(value: int) -> void:
+	_score = value
+	queue_redraw()
+
+
+func _on_wave(segment: int, wave: int) -> void:
+	_wave = "WAVE  %d / %d" % [wave + 1, _data.segments[segment].waves.size()]
+	queue_redraw()
+
+
+func _on_clear(segment: int) -> void:
+	_wave = ""
+	_cleared = segment + 1
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _data == null:
+		return
+	_draw_player()
+	if _hits >= 2:
+		draw_set_transform(Vector2(32, 166), -0.08)
+		var combo: String = "%d HITS" % _hits
+		draw_string_outline(TITLE, Vector2.ZERO, combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, 12, INK)
+		draw_string(TITLE, Vector2(2, 3), combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, PINK)
+		draw_string(TITLE, Vector2.ZERO, combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, GOLD)
+		draw_set_transform(Vector2.ZERO)
+	if not _intro:
+		_draw_stage()
+
+
+func _draw_player() -> void:
+	# Портрет перекрывает левые края скошенных плашек.
+	_slant(63, 27, 320, 57, PINK)
+	_slant(63, 22, 320, 57, INK)
+	_slant(65, 79, 196, 26, INK)
+	draw_string(TITLE, Vector2(133, 47), "HP", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
+	draw_string(LABEL, Vector2(170, 46), "%d / %d" % [_health, _maximum], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, PAPER)
+	draw_string(LABEL, Vector2(125, 98), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PAPER)
+	draw_string(TITLE, Vector2(180, 100), "%06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GOLD)
+	var ratio: float = float(_health) / _maximum
+	var fill: Color = MINT if ratio > 0.25 else PINK
+	_slant(126, 53, 234, 18, Color("#493247"))
+	if _trail > 0.0:
+		_slant(126, 53, 234 * _trail, 18, GOLD)
+	if ratio > 0.0:
+		_slant(126, 53, 234 * ratio, 18, fill)
+		_slant(129.5, 53, 234 * ratio, 4, fill.lightened(0.5))
+	for i in range(1, 10):
+		_slant(126 + 23.4 * i, 53, 2, 18, INK)
+	for i in 3:
+		_slant(327 + 12 * i, 29, 7, 16, PINK)
+	_slant(22, 16, 92, 92, INK, 15)
+	_slant(26, 20, 84, 84, PAPER, 14)
+	# Вырезаем портрет по наклонной рамке, сохраняя пропорции лица.
+	draw_colored_polygon(PackedVector2Array([Vector2(42, 23), Vector2(120, 23),
+			Vector2(107, 101), Vector2(29, 101)]), Color.WHITE, PackedVector2Array([
+			Vector2(0.14, 0.04), Vector2(1, 0.04), Vector2(0.86, 0.9), Vector2(0, 0.9)]), PORTRAIT)
+
+
+func _draw_stage() -> void:
+	var title: String = _data.display_name
+	var w: float = ceilf(TITLE.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x)
+	var x: float = 1236.0 - w
+	_slant(x - 95, 26, w + 102, 43, PINK)
+	_slant(x - 90, 21, w + 102, 43, INK)
+	_slant(x - 85, 25, 71, 35, GOLD)
+	draw_string(LABEL, Vector2(x - 76, 49), "STAGE %02d" % (Game.level_index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
+	draw_string(TITLE, Vector2(x, 54), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PAPER)
+	# Пять делений соответствуют замкам камеры, у пройденных меняется цвет.
+	var count: int = _data.segments.size()
+	for i in count:
+		var color: Color = MINT if i < _cleared else Color("#594667")
+		if i == _cleared:
+			color = GOLD
+		var left: float = 1243 - 23 * (count - i)
+		_slant(left - 2, 71, 23, 10, INK)
+		_slant(left, 73, 19, 6, color)
+	if not _wave.is_empty():
+		_slant(1129, 84, 108, 28, INK)
+		draw_string(TITLE, Vector2(1141, 106), _wave, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, GOLD)
+
+
+## x — нижний левый угол по горизонтали, y — верх плашки.
+func _slant(x: float, y: float, w: float, h: float, color: Color, skew_x: float = -1.0) -> void:
+	var offset: float = h * 0.25 if skew_x < 0.0 else skew_x
+	draw_colored_polygon(PackedVector2Array([Vector2(x + offset, y), Vector2(x + w + offset, y),
+			Vector2(x + w, y + h), Vector2(x, y + h)]), color)

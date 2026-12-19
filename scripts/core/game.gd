@@ -10,6 +10,8 @@ extends Node
 ##
 ## class_name не задаётся намеренно: он конфликтовал бы с именем autoload.
 
+signal score_changed(value: int)
+
 ## Данные уровней по порядку сюжета.
 const LEVELS: Array[String] = [
 	"res://data/levels/cellblock.tres",
@@ -22,7 +24,10 @@ const LEVELS: Array[String] = [
 const LEVEL_SCENE: String = "res://scenes/level/level.tscn"
 
 ## Текущие очки.
-var score: int = 0
+var score: int = 0:
+	set(value):
+		score = value
+		score_changed.emit(value)
 ## Оставшиеся жизни героини.
 var lives: int = 3
 ## Индекс текущего уровня в LEVELS.
