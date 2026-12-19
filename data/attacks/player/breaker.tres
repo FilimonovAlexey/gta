@@ -6,9 +6,9 @@
 script = ExtResource("1_attack")
 name = "breaker"
 damage = 19
-animation = &"uppercut"
-frame_durations = PackedFloat32Array(0.16, 0.12, 0.18, 0.165)
-active_frames = PackedInt32Array(1)
+animation = &"last_fist"
+frame_durations = PackedFloat32Array(0.036, 0.04, 0.046, 0.038, 0.07, 0.05, 0.18, 0.165)
+active_frames = PackedInt32Array(4, 5)
 hitbox_rect = Rect2(7, -192, 110, 112)
 knockback = 391.0
 knockdown = true

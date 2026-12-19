@@ -1,0 +1,466 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "START GAME"
+msgstr "НАЧАТЬ ИГРУ"
+
+msgid "HOW TO PLAY"
+msgstr "УПРАВЛЕНИЕ"
+
+msgid "AUDIO"
+msgstr "ЗВУК"
+
+msgid "DIFFICULTY"
+msgstr "СЛОЖНОСТЬ"
+
+msgid "LOCKER"
+msgstr "ГАРДЕРОБ"
+
+msgid "LANGUAGE"
+msgstr "ЯЗЫК"
+
+msgid "QUIT"
+msgstr "ВЫХОД"
+
+msgid "BACK"
+msgstr "НАЗАД"
+
+msgid "STORY"
+msgstr "СЮЖЕТ"
+
+msgid "ARCADE"
+msgstr "АРКАДА"
+
+msgid "EXPERT"
+msgstr "ЭКСПЕРТ"
+
+msgid "RESUME"
+msgstr "ПРОДОЛЖИТЬ"
+
+msgid "RESTART RUN"
+msgstr "НАЧАТЬ ЗАНОВО"
+
+msgid "MAIN MENU"
+msgstr "ГЛАВНОЕ МЕНЮ"
+
+msgid "MUSIC"
+msgstr "МУЗЫКА"
+
+msgid "SOUND FX"
+msgstr "ЭФФЕКТЫ"
+
+msgid "CANCEL"
+msgstr "ОТМЕНА"
+
+msgid "PLAY AGAIN"
+msgstr "СЫГРАТЬ ЕЩЁ"
+
+msgid "D-PAD    MOVE       A    SELECT"
+msgstr "КРЕСТОВИНА    ВЫБОР       A    ПРИНЯТЬ"
+
+msgid "W / S    MOVE       ENTER    SELECT"
+msgstr "W / S    ВЫБОР       ENTER    ПРИНЯТЬ"
+
+msgid "B    BACK"
+msgstr "B    НАЗАД"
+
+msgid "ESC    BACK"
+msgstr "ESC    НАЗАД"
+
+msgid "MIAMI    /    06:14 AM"
+msgstr "МАЙАМИ    /    06:14"
+
+msgid "FREEDOM"
+msgstr "СВОБОДА"
+
+msgid "The sirens fade behind her."
+msgstr "Сирены стихают вдали."
+
+msgid "For the first time in years, she gets"
+msgstr "Впервые за долгие годы она сама"
+
+msgid "to choose where she goes next."
+msgstr "решает, куда идти дальше."
+
+msgid "SCORE  %06d"
+msgstr "СЧЁТ  %06d"
+
+msgid "LIVES  %d"
+msgstr "ЖИЗНИ  %d"
+
+msgid "THE END    /    MIAMI BRAWL"
+msgstr "КОНЕЦ    /    MIAMI BRAWL"
+
+msgid "PAUSED"
+msgstr "ПАУЗА"
+
+msgid "%d LIVES     /     %d%% DAMAGE TAKEN"
+msgstr "ЖИЗНИ  %d     /     УРОН ПО ВАМ  %d%%"
+
+msgid "One attacker at a time."
+msgstr "Враги атакуют по одному."
+
+msgid "Two attackers can close in at once."
+msgstr "Двое врагов могут атаковать разом."
+
+msgid "RESTART?"
+msgstr "ЗАНОВО?"
+
+msgid "All progress in this run will be lost."
+msgstr "Прогресс этой попытки будет потерян."
+
+msgid "GAME OVER"
+msgstr "ИГРА ОКОНЧЕНА"
+
+msgid "STAGE  %02d"
+msgstr "ЭТАП  %02d"
+
+msgid "SCORE   %06d"
+msgstr "СЧЁТ   %06d"
+
+msgid "HOLD U"
+msgstr "ЗАЖ. U"
+
+msgid "HOLD B"
+msgstr "ЗАЖ. B"
+
+msgid "STICK"
+msgstr "СТИК"
+
+msgid "MOVE"
+msgstr "ХОДЬБА"
+
+msgid "HIT / PICK UP / USE"
+msgstr "УДАР / ПОДБОР / ПРИМЕНЕНИЕ"
+
+msgid "JUMP"
+msgstr "ПРЫЖОК"
+
+msgid "JUMP KICK"
+msgstr "УДАР В ПРЫЖКЕ"
+
+msgid "DODGE / ESCAPE STUN"
+msgstr "УВОРОТ / ВЫХОД ИЗ ОГЛУШЕНИЯ"
+
+msgid "THROW UP CLOSE / LUNGE"
+msgstr "БРОСОК ВБЛИЗИ / ВЫПАД"
+
+msgid "SWEEP BOTH SIDES"
+msgstr "КРУГОВОЙ УДАР"
+
+msgid "SHIELD BREAKER"
+msgstr "ПРОБОЙ ЩИТА"
+
+msgid "GRAB / TURN / RELEASE TO THROW"
+msgstr "ЗАХВАТ / ОТПУСТИ ДЛЯ БРОСКА"
+
+msgid "PARRY THEN COUNTER"
+msgstr "ПАРИРОВАНИЕ И КОНТРАТАКА"
+
+msgid "AIR COMBO   /   KICK OR SLAM"
+msgstr "В ВОЗДУХЕ / УДАР НОГОЙ ИЛИ СВЕРХУ"
+
+msgid "NOVA AT FULL ENERGY"
+msgstr "НОВА ПРИ ПОЛНОЙ ШКАЛЕ"
+
+msgid "PAUSE"
+msgstr "ПАУЗА"
+
+msgid "Jump kicks and uppercuts break shields."
+msgstr "Щит пробивают апперкот и удар в прыжке."
+
+msgid "ON"
+msgstr "ВКЛ"
+
+msgid "OFF"
+msgstr "ВЫКЛ"
+
+msgid "EQUIPPED"
+msgstr "НАДЕТО"
+
+msgid "USE"
+msgstr "НАДЕТЬ"
+
+msgid "LOCKED"
+msgstr "ЗАКРЫТО"
+
+msgid "NEW BEST"
+msgstr "РЕКОРД!"
+
+msgid "BEST"
+msgstr "РЕКОРД"
+
+msgid "OUTFITS     /     %d OF %d"
+msgstr "КОСТЮМЫ     /     %d ИЗ %d"
+
+msgid "Equipped for the next run."
+msgstr "Костюм для следующей игры."
+
+msgid "Select to equip."
+msgstr "Выбери, чтобы надеть."
+
+msgid "BEST SCORES"
+msgstr "РЕКОРДЫ"
+
+msgid "ACHIEVEMENTS    %d / %d"
+msgstr "ДОСТИЖЕНИЯ    %d / %d"
+
+msgid "FOUR BEAT"
+msgstr "ЧЕТВЁРТЫЙ УДАР"
+
+msgid "Land a combo uppercut."
+msgstr "Заверши серию апперкотом."
+
+msgid "DOMINO"
+msgstr "ДОМИНО"
+
+msgid "Throw an enemy into another."
+msgstr "Брось одного врага в другого."
+
+msgid "WINDOW SHOPPER"
+msgstr "БЕЙ ВИТРИНЫ"
+
+msgid "Break a shop window."
+msgstr "Разбей витрину магазина."
+
+msgid "BREAKOUT"
+msgstr "ПОБЕГ"
+
+msgid "Defeat Warden Flint."
+msgstr "Одолей надзирателя Флинта."
+
+msgid "NEON LIGHTS"
+msgstr "СВЕТ НЕОНА"
+
+msgid "Defeat Agent Vega."
+msgstr "Одолей агента Вегу."
+
+msgid "FREE AT LAST"
+msgstr "НА СВОБОДЕ"
+
+msgid "Defeat Commander Rook."
+msgstr "Одолей командира Рука."
+
+msgid "COUNTY ORANGE"
+msgstr "ОРАНЖЕВАЯ РОБА"
+
+msgid "TIDAL RUN"
+msgstr "ПРИБОЙ"
+
+msgid "PINK CIRCUIT"
+msgstr "НЕОН"
+
+msgid "GOLD RUSH"
+msgstr "ЗОЛОТО"
+
+msgid "OUTFIT   /   %s"
+msgstr "КОСТЮМ   /   %s"
+
+msgid "ACHIEVEMENT UNLOCKED"
+msgstr "НОВОЕ ДОСТИЖЕНИЕ"
+
+msgid "HP"
+msgstr "ОЗ"
+
+msgid "FULL HP"
+msgstr "МАКС. ОЗ"
+
+msgid "+%d HP"
+msgstr "+%d ОЗ"
+
+msgid "SCORE"
+msgstr "СЧЁТ"
+
+msgid "LIVES"
+msgstr "ЖИЗНИ"
+
+msgid "DODGE"
+msgstr "УВОРОТ"
+
+msgid "WAVE  %d / %d"
+msgstr "ВОЛНА  %d / %d"
+
+msgid "SHIELD"
+msgstr "ЩИТ"
+
+msgid "%d HITS"
+msgstr "СЕРИЯ ×%d"
+
+msgid "NOVA"
+msgstr "НОВА"
+
+msgid "%s   KNEE    /    RELEASE %s   THROW"
+msgstr "%s   УДАР КОЛЕНОМ    /    ОТПУСТИ %s ДЛЯ БРОСКА"
+
+msgid "COUNTER!"
+msgstr "КОНТРАТАКА!"
+
+msgid "RING OUT!"
+msgstr "ЗА БОРТ!"
+
+msgid "STAGE %02d"
+msgstr "ЭТАП %02d"
+
+msgid "GO!"
+msgstr "ВПЕРЁД!"
+
+msgid "ATTACK / PICK UP"
+msgstr "УДАР / ПОДБОР"
+
+msgid "THROW / LUNGE"
+msgstr "БРОСОК / ВЫПАД"
+
+msgid "PARRY"
+msgstr "ПАРИРОВАНИЕ"
+
+msgid "BATON"
+msgstr "ДУБИНКА"
+
+msgid "BOTTLE"
+msgstr "БУТЫЛКА"
+
+msgid "CELLBLOCK"
+msgstr "ТЮРЕМНЫЙ КОРПУС"
+
+msgid "THE YARD"
+msgstr "ТЮРЕМНЫЙ ДВОР"
+
+msgid "EVERGLADES"
+msgstr "ЭВЕРГЛЕЙДС"
+
+msgid "OCEAN DRIVE"
+msgstr "ОУШЕН-ДРАЙВ"
+
+msgid "THE PORT"
+msgstr "ПОРТ"
+
+msgid "FINAL WAVE"
+msgstr "ПОСЛЕДНЯЯ ВОЛНА"
+
+msgid "STAGE CLEAR"
+msgstr "ЭТАП ПРОЙДЕН"
+
+msgid "+%d LIFE"
+msgstr "+%d ЖИЗНЬ"
+
+msgid "THE END"
+msgstr "КОНЕЦ"
+
+msgid "WARDEN FLINT"
+msgstr "НАДЗИРАТЕЛЬ ФЛИНТ"
+
+msgid "CAPTAIN BOLT"
+msgstr "КАПИТАН БОЛТ"
+
+msgid "MARSH JACK"
+msgstr "БОЛОТНЫЙ ДЖЕК"
+
+msgid "AGENT VEGA"
+msgstr "АГЕНТ ВЕГА"
+
+msgid "COMMANDER ROOK"
+msgstr "КОМАНДИР РУК"
+
+msgid "ROOK DOWN"
+msgstr "РУК ПОВЕРЖЕН"
+
+msgid "DUEL"
+msgstr "ДУЭЛЬ"
+
+msgid "FINAL FIGHT"
+msgstr "ФИНАЛ"
+
+msgid "PHASE %d"
+msgstr "ФАЗА %d"
+
+msgid "PHASE  %d / %d"
+msgstr "ФАЗА  %d / %d"
+
+msgid "FINAL BLOW"
+msgstr "РЕШАЮЩИЙ УДАР"
+
+msgid "SKIP"
+msgstr "ПРОПУСТИТЬ"
+
+msgid "OPEN   /   ATTACK"
+msgstr "СЕЙЧАС   /   БЕЙ"
+
+msgid "SHOCKWAVE   /   JUMP"
+msgstr "ВОЛНА   /   ПРЫГАЙ"
+
+msgid "CHARGE   /   STEP ASIDE"
+msgstr "РЫВОК   /   В СТОРОНУ"
+
+msgid "THRUST   /   STEP ASIDE"
+msgstr "ВЫПАД   /   В СТОРОНУ"
+
+msgid "KICK   /   BACK OFF"
+msgstr "УДАР НОГОЙ   /   НАЗАД"
+
+msgid "GUARD   /   JUMP KICK"
+msgstr "БЛОК   /   БЕЙ В ПРЫЖКЕ"
+
+msgid "BASH   /   DODGE"
+msgstr "ТОЛЧОК   /   УВЕРНИСЬ"
+
+msgid "PUNCH   /   BACK OFF"
+msgstr "УДАР   /   НАЗАД"
+
+msgid "BAIT THE CRANE"
+msgstr "ЗАМАНИ ПОД ГРУЗ"
+
+msgid "BREAK THE ALARM"
+msgstr "СЛОМАЙ СИРЕНУ"
+
+msgid "DODGE THE SEARCHLIGHT"
+msgstr "ИЗБЕГАЙ СВЕТА"
+
+msgid "DODGE TRAFFIC"
+msgstr "БЕРЕГИСЬ МАШИН"
+
+msgid "JUMP OVER MUD"
+msgstr "ПЕРЕПРЫГНИ ГРЯЗЬ"
+
+msgid "ALARM OFF   +%d"
+msgstr "ОТБОЙ ТРЕВОГИ   +%d"
+
+msgid "BACKUP INBOUND"
+msgstr "ПОДКРЕПЛЕНИЕ!"
+
+msgid "CHANGE LANES"
+msgstr "СМЕНИ ПОЛОСУ"
+
+msgid "MOVE OUT"
+msgstr "ОТОЙДИ!"
+
+msgid "STUCK   /   JUMP"
+msgstr "УВЯЗЛА   /   ПРЫГАЙ"
+
+msgid "KRAK!"
+msgstr "ХРЯСЬ!"
+
+msgid "BAM!"
+msgstr "БАМ!"
+
+msgid "POW!"
+msgstr "БАХ!"
+
+msgid "WHAM!"
+msgstr "БАЦ!"
+
+msgid "K.O.!"
+msgstr "К.О.!"
+
+msgid "K.O."
+msgstr "НОКАУТ"
+
+msgid "PARRY!"
+msgstr "ДЗЫНЬ!"
+
+msgid "BOOM!"
+msgstr "БУМ!"
+
+msgid "SLAM!"
+msgstr "БДЫЩ!"

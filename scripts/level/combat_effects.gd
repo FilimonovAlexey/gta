@@ -11,10 +11,15 @@ const STYLE: ImpactStyle = preload("res://data/impacts.tres")
 var _slow_left: float
 var _cooldown: float
 var _normal_speed: float
+var _words := CanvasLayer.new()
+var _word_cooldown: float
 const SPARK := [1.25, 0.6, 0.92, 0.45, 0.8, 1.06, 0.48, 0.78, 1.14, 0.61, 0.89]
 
 
 func _ready() -> void:
+	_words.name = "ImpactWords"
+	_words.layer = 2
+	add_child(_words)
 	Events.hit_landed.connect(_on_hit)
 	Events.pickup_collected.connect(_on_pickup)
 	Events.glass_broken.connect(_on_glass)
@@ -22,6 +27,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var real_delta: float = delta / Engine.time_scale
+	_word_cooldown = maxf(0, _word_cooldown - delta)
 	_cooldown = maxf(0, _cooldown - real_delta)
 	if _slow_left > 0:
 		_slow_left -= real_delta
@@ -87,7 +93,46 @@ func _draw_glass(glass: Node2D, width: float) -> void:
 				PAPER if i % 3 == 0 else StreetArt.ICE)
 
 
+func _impact_word(attacker: Actor, target: Actor, attack: AttackData, blocked: bool) -> void:
+	if _word_cooldown > 0 or target is Breakable:
+		return
+	var word := ""
+	var color := FightPanel.GOLD
+	if blocked and target is Player:
+		word = "PARRY!"
+		color = FightPanel.MINT
+	elif not blocked and attacker is Player:
+		match attack.name:
+			"riposte", "knee", "club":
+				word = "KRAK!"
+			"nova":
+				word = "BOOM!"
+				color = FightPanel.MINT
+			"throw", "drop", "collision":
+				word = "SLAM!"
+			"breaker", "uppercut", "drive":
+				word = "POW!"
+			"jump_kick", "sweep":
+				word = "WHAM!"
+	if word.is_empty():
+		return
+	var at: Vector2 = target.get_global_transform_with_canvas().origin
+	at.y += target.stats.hurtbox_rect.position.y - target.height - 49
+	at.x += 66 * attacker.facing
+	at = at.clamp(Vector2(146, 204), Vector2(1134, 540))
+	var bubble := ComicImpact.new()
+	_words.add_child(bubble)
+	bubble.pop(word, at, color, STYLE.word_duration, 0.72, attacker.facing)
+	_word_cooldown = STYLE.word_interval
+
+
 func _on_hit(attacker: Actor, target: Actor, attack: AttackData, blocked: bool) -> void:
+	if target is Commander and not target.is_alive() and attacker is Player and attacker.is_alive():
+		# Сценой завершения дуэли управляет LevelDirector.
+		for bubble in _words.get_children():
+			bubble.queue_free()
+		return
+	_impact_word(attacker, target, attack, blocked)
 	var body: Rect2 = target.hurtbox.get_global_rect()
 	var strike: Rect2 = attacker.hitbox.get_global_rect()
 	var contact: Vector2 = strike.get_center().clamp(body.position, body.end)
@@ -147,10 +192,10 @@ func _on_pickup(data: PickupData, collector: Node2D) -> void:
 	var reward := Label.new()
 	reward.text = "+%d" % data.amount
 	if data.is_weapon():
-		reward.text = data.display_name
+		reward.text = tr(data.display_name)
 	elif not cash and collector is Actor:
 		var fighter := collector as Actor
-		reward.text = "FULL HP" if fighter.health == fighter.stats.max_health else "+%d HP" % data.amount
+		reward.text = tr("FULL HP") if fighter.health == fighter.stats.max_health else tr("+%d HP") % data.amount
 	reward.add_theme_font_override("font", FightPanel.TITLE)
 	reward.add_theme_font_size_override("font_size", 32)
 	reward.add_theme_color_override("font_color", FightPanel.GOLD if cash else FightPanel.MINT)

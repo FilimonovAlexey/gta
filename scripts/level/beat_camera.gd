@@ -30,6 +30,34 @@ var _shake_left: float
 var _shake_duration: float
 var _amplitude: float
 var _base_zoom := Vector2.ONE
+var _focus_shift := Vector2.ZERO
+var _focus_zoom: float = 1.0
+var _jitter := Vector2.ZERO
+var _shake_zoom: float = 1.0
+
+
+## Крупный план сдвигает только изображение. Логическая рамка боя остаётся
+## прежней, поэтому у края арены приближение не сдвигает бойцов.
+func frame_action(point: Vector2, factor: float) -> void:
+	_focus_zoom = maxf(1.0, factor)
+	var room := get_half_size() * (1.0 - 1.0 / _focus_zoom)
+	_focus_shift = (point - global_position).clamp(-room, room)
+	_apply_lens()
+
+
+func reset_lens() -> void:
+	_focus_shift = Vector2.ZERO
+	_focus_zoom = 1.0
+	_jitter = Vector2.ZERO
+	_shake_left = 0.0
+	_shake_zoom = 1.0
+	_amplitude = 0.0
+	_apply_lens()
+
+
+func _apply_lens() -> void:
+	offset = _focus_shift + _jitter
+	zoom = _base_zoom * (_focus_zoom * _shake_zoom)
 
 
 func shake(strength: float, duration: float) -> void:
@@ -44,9 +72,9 @@ func _shake_step(delta: float) -> void:
 	_shake_left = maxf(0, _shake_left - delta / Engine.time_scale)
 	var t: float = _shake_left / _shake_duration
 	var d := Vector2(sin(t * 25.0), cos(t * 35.0) * 0.65) * _amplitude
-	offset = d * t
-	# Небольшой наезд прикрывает края панорамы. Замки и границы ходьбы не сдвигаем.
-	zoom = _base_zoom * (1 + t * _amplitude * 0.003)
+	_jitter = d * t
+	_shake_zoom = 1 + t * _amplitude * 0.003
+	_apply_lens()
 	if _shake_left <= 0:
 		_amplitude = 0.0
 

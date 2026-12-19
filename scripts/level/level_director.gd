@@ -35,6 +35,7 @@ const TITLE_TIME: float = 2.0
 var phase: Phase = Phase.MOVING
 var boss: Commander
 var _duel_pending: bool
+var _closeup: BossFinish
 ## Индекс текущего (или следующего, если камера едет) сегмента.
 var segment_index: int = 0
 ## Индекс текущей волны сегмента.
@@ -54,6 +55,7 @@ func _ready() -> void:
 		push_error("LevelDirector: не заданы level_data, camera или spawner")
 		return
 	camera.stop_reached.connect(_on_stop_reached)
+	Events.hit_landed.connect(_on_contact)
 	_aim_camera()
 	_release_x = camera.global_position.x
 	if hud != null:
@@ -75,7 +77,8 @@ func _physics_process(delta: float) -> void:
 	if camera.target != null and not camera.target.is_alive():
 		return
 	if _duel_pending:
-		_finish_duel()
+		if not is_instance_valid(_closeup):
+			_finish_duel()
 		return
 	if phase != Phase.WAVES:
 		return
@@ -142,7 +145,7 @@ func _start_duel(segment: LevelSegment, rules: CommanderData) -> void:
 	spawner.street.spawn_actor(boss, Vector2(segment.lock_x + 448 * side, level_data.depth_to_y(0.5)))
 	boss.facing = -side
 	boss.set_walk_bounds(camera.get_view_rect().grow(-camera.screen_margin).intersection(spawner.street.get_walk_bounds()))
-	boss.died.connect(_finish_duel, CONNECT_ONE_SHOT)
+	boss.died.connect(_boss_down, CONNECT_ONE_SHOT)
 	if hud != null:
 		var bar := CommanderBar.new()
 		bar.boss = boss
@@ -156,7 +159,27 @@ func _start_duel(segment: LevelSegment, rules: CommanderData) -> void:
 
 
 func _announce_phase(number: int) -> void:
-	hud.flash_banner("PHASE %d" % number, 0.96)
+	hud.flash_banner("PHASE %d", 0.96, "", number)
+
+
+func _boss_down() -> void:
+	# Выжидаем hit_landed только для ударов. Отладочная победа и окружение
+	# сразу закрывают дуэль и начисляют награды, как и прежде.
+	if boss.resolving_hit:
+		_duel_pending = true
+	else:
+		_finish_duel()
+
+
+func _on_contact(source: Actor, target: Actor, move: AttackData, blocked: bool) -> void:
+	if blocked or not _duel_pending or is_instance_valid(_closeup) or target != boss:
+		return
+	if source != camera.target or not source is Player or source.reaction != Actor.Reaction.NONE:
+		return
+	_closeup = BossFinish.new()
+	_closeup.name = "BossFinish"
+	add_child(_closeup)
+	_closeup.play(source as Player, boss, camera, hud, move)
 
 
 func _finish_duel() -> void:
@@ -230,7 +253,7 @@ func _finish_level() -> void:
 			Game.lives += recovered
 			print("Перед портом возвращено жизней: ", recovered)
 	if hud != null:
-		hud.show_banner("STAGE CLEAR", "+%d LIFE" % recovered if recovered > 0 else "")
+		hud.show_banner("STAGE CLEAR", "+%d LIFE" if recovered > 0 else "", recovered)
 	# Через подключение, а не await: если уровень сменят раньше (F2–F6), связь пропадёт вместе с узлом.
 	get_tree().create_timer(LEVEL_CLEAR_DELAY, false).timeout.connect(_on_level_clear_timeout)
 

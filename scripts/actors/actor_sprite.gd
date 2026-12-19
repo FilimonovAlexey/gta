@@ -49,6 +49,19 @@ func setup(frames_path: String, fallbacks: Dictionary) -> bool:
 	return true
 
 
+## Редакторская сборка основного набора не затрагивает дополнительные приёмы.
+func add_clips(extra: SpriteFrames) -> void:
+	var combined := sprite_frames.duplicate() as SpriteFrames
+	for clip: StringName in extra.get_animation_names():
+		combined.add_animation(clip)
+		combined.set_animation_loop(clip, extra.get_animation_loop(clip))
+		combined.set_animation_speed(clip, extra.get_animation_speed(clip))
+		for i in extra.get_frame_count(clip):
+			combined.add_frame(clip, extra.get_frame_texture(clip, i), extra.get_frame_duration(clip, i))
+	sprite_frames = combined
+	_resolved.clear()
+
+
 func is_ready() -> bool:
 	return sprite_frames != null
 

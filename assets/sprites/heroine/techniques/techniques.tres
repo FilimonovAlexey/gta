@@ -1,0 +1,363 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_05.webp" id="1_n5gia"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_06.webp" id="2_woqm0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_07.webp" id="3_pn6px"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_08.webp" id="4_ex3fu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_13.webp" id="5_2t4lg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_14.webp" id="6_e0l4q"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_15.webp" id="7_65otp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_16.webp" id="8_lqr51"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_12.webp" id="9_ci54g"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_04.webp" id="10_qgtxh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_05.webp" id="11_3p3ql"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_06.webp" id="12_6mbeh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_07.webp" id="13_cmclw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_08.webp" id="14_m13mc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_09.webp" id="15_jhq6o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_10.webp" id="16_04uqa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_11.webp" id="17_f7k5v"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_12.webp" id="18_v5mem"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_16.webp" id="19_4tecq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_01.webp" id="20_tn8qg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_13.webp" id="21_076cl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_14.webp" id="22_6b8pb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_15.webp" id="23_8wk8o"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_01.webp" id="24_6a4pk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_02.webp" id="25_uklvf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_03.webp" id="26_413gk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_04.webp" id="27_j2mos"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_05.webp" id="28_nbbxs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_06.webp" id="29_naon6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_07.webp" id="30_uaxl8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_08.webp" id="31_uilxk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_09.webp" id="32_ao8g5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_10.webp" id="33_d35rt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_11.webp" id="34_gorxn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_12.webp" id="35_61wsv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_13.webp" id="36_k2les"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_14.webp" id="37_a4q0l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_15.webp" id="38_jqv7f"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/finish_16.webp" id="39_3ja0n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_01.webp" id="40_pqdpi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_02.webp" id="41_r2q7s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_03.webp" id="42_j55vr"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_04.webp" id="43_nychi"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_05.webp" id="44_4yap2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_06.webp" id="45_ky2mu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_07.webp" id="46_j02ed"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_08.webp" id="47_5sivn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_09.webp" id="48_enjum"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_11.webp" id="49_7w2xb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/nova_10.webp" id="50_80ukc"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_02.webp" id="51_srgt1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_01.webp" id="51_woqm0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_03.webp" id="52_2ewk3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_04.webp" id="53_qtdg8"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_09.webp" id="54_0ww8h"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_10.webp" id="55_54736"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_11.webp" id="56_ebr35"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_12.webp" id="57_4kdkt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_13.webp" id="58_c0e6s"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_14.webp" id="59_ngwxo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_15.webp" id="60_1cked"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/guard_16.webp" id="61_rlfyl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_02.webp" id="62_86waw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/techniques/grip_03.webp" id="63_kvbvo"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_n5gia")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_woqm0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_pn6px")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_ex3fu")
+}],
+"loop": 0,
+"name": &"deflect",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_2t4lg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_e0l4q")
+}],
+"loop": 0,
+"name": &"dive",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_e0l4q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_65otp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_lqr51")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_ci54g")
+}],
+"loop": 0,
+"name": &"drop",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_qgtxh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_3p3ql")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_6mbeh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_3p3ql")
+}],
+"loop": 1,
+"name": &"grab",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_cmclw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_m13mc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_jhq6o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_04uqa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_f7k5v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_v5mem")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_4tecq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_tn8qg")
+}],
+"loop": 0,
+"name": &"heave",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_3p3ql")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_076cl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_6b8pb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_8wk8o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_6b8pb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_076cl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_4tecq")
+}],
+"loop": 0,
+"name": &"knee",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("24_6a4pk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_uklvf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_413gk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27_j2mos")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28_nbbxs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_naon6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("30_uaxl8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_uilxk")
+}],
+"loop": 0,
+"name": &"last_fist",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("32_ao8g5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_d35rt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_gorxn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_61wsv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_k2les")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_a4q0l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_jqv7f")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_3ja0n")
+}],
+"loop": 0,
+"name": &"last_kick",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("40_pqdpi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_r2q7s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_j55vr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_nychi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_4yap2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_ky2mu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_j02ed")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_5sivn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_enjum")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_7w2xb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_80ukc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_ci54g")
+}],
+"loop": 0,
+"name": &"nova",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("51_woqm0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_srgt1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("52_2ewk3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_qtdg8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_n5gia")
+}],
+"loop": 0,
+"name": &"parry",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("54_0ww8h")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_54736")
+}, {
+"duration": 1.0,
+"texture": ExtResource("56_ebr35")
+}, {
+"duration": 1.0,
+"texture": ExtResource("57_4kdkt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("58_c0e6s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("59_ngwxo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("60_1cked")
+}, {
+"duration": 1.0,
+"texture": ExtResource("61_rlfyl")
+}],
+"loop": 0,
+"name": &"riposte",
+"speed": 16.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("20_tn8qg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("62_86waw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("63_kvbvo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_qgtxh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_f7k5v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_v5mem")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_4tecq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_tn8qg")
+}],
+"loop": 0,
+"name": &"throw",
+"speed": 16.0
+}]

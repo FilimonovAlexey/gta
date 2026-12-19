@@ -5,6 +5,8 @@ extends EnemyData
 @export var accent: Color = Color.TRANSPARENT
 @export var guard_windup: bool
 @export var vault_height: float
+## Смещение позы при контакте с апперкотом героини.
+@export var finish_lift: float
 @export var sidestep_time: float
 ## Порядок атак в каждой фазе хранит индексы массива attacks.
 

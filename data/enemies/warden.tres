@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "WARDEN FLINT"
+finish_lift = 10.0
 accent = Color(0.98, 0.25, 0.14, 1)
 max_health = 105
 walk_speed_x = 188.0

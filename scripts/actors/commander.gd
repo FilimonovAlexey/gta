@@ -10,6 +10,8 @@ const TELEGRAPH := Color("#ff3754")
 const EDGE := Color("#ffcf45")
 
 var stage: int = 1
+## Пока идёт обработка попадания, после died ещё придёт hit_landed.
+var resolving_hit: bool
 var _rules: CommanderData
 var _pattern_index: int = 0
 var _wait: float = 0.0
@@ -147,6 +149,13 @@ func _on_hit_taken() -> void:
 	_step_left = 0.0
 	state = State.WAIT
 	_closing = 0.0
+
+
+func take_hit(attack: AttackData, attacker: Actor) -> HitResult:
+	resolving_hit = true
+	var result: HitResult = super.take_hit(attack, attacker)
+	resolving_hit = false
+	return result
 
 
 func _get_hit_response(attack: AttackData, attacker: Actor) -> HitResult:

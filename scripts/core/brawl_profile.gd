@@ -21,6 +21,7 @@ const MODES := ["STORY", "ARCADE", "EXPERT"]
 var best: Dictionary[String, int] = {}
 var badges: Array[int] = []
 var suit: int
+var language: String = "ru"
 var active: bool
 var writable: bool
 var new_record: bool
@@ -43,6 +44,8 @@ func setup(path: String, allow_disk: bool) -> void:
 	for i in ACHIEVEMENTS.size():
 		if is_same(config.get_value("badges", ACHIEVEMENTS[i][0], false), true):
 			badges.append(i)
+	if is_same(config.get_value("player", "language", "ru"), "en"):
+		language = "en"
 	var saved: Variant = config.get_value("player", "suit", 0)
 	if saved is int and unlocked(saved):
 		suit = saved
@@ -55,6 +58,12 @@ func start(eligible: bool) -> void:
 
 func unlocked(index: int) -> bool:
 	return index >= 0 and index < SUITS.size() and (index == 0 or badges.has(REQUIREMENTS[index]))
+
+
+func change_language(locale: String) -> void:
+	if locale in ["ru", "en"] and locale != language:
+		language = locale
+		_store()
 
 
 func select(index: int) -> bool:
@@ -86,6 +95,7 @@ func _store() -> void:
 		return
 	var config := ConfigFile.new()
 	config.set_value("player", "suit", suit)
+	config.set_value("player", "language", language)
 	for mode in best:
 		config.set_value("scores", mode, best[mode])
 	for i in badges:

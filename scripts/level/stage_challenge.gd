@@ -101,7 +101,7 @@ func _silenced() -> void:
 		return
 	resolved = true
 	_success = true
-	_notice = "ALARM OFF   +%d" % rules.bonus
+	_notice = "ALARM OFF   +%d"
 	_meter.queue_redraw()
 	queue_redraw()
 	set_physics_process(false)
@@ -217,10 +217,12 @@ func _hazard(delta: float) -> void:
 func _draw_meter() -> void:
 	if not active:
 		return
-	var label: String = _notice if not _notice.is_empty() else rules.hint
+	var label: String = tr(_notice if not _notice.is_empty() else rules.hint)
 	var color: Color = GOLD
 	var fraction: float = -1
 	if resolved:
+		if rules.kind == Kind.ALARM and _success:
+			label = label % rules.bonus
 		color = MINT if _success else PINK
 	elif rules.kind == Kind.ALARM:
 		label += "   %.1f" % maxf(0, rules.warning - _elapsed)
@@ -230,15 +232,15 @@ func _draw_meter() -> void:
 		fraction = _progress
 		color = PINK if _progress > 0.45 else GOLD
 	elif rules.kind == Kind.MUD and _player.terrain_speed < 1.0 and not _player.is_airborne():
-		label = "STUCK   /   JUMP"
+		label = tr("STUCK   /   JUMP")
 	elif not _notice.is_empty():
 		color = PINK
 		fraction = _progress
-	if (_time > 5 and fraction < 0 and _notice.is_empty() and label == rules.hint):
+	if (_time > 5 and fraction < 0 and _notice.is_empty() and label == tr(rules.hint)):
 		return
 	_meter.draw_colored_polygon(PackedVector2Array([Vector2(-146, -7), Vector2(156, -7),
 			Vector2(145, 34), Vector2(-156, 34)]), Color(INK, 0.94))
-	_meter.draw_string(FightPanel.TITLE, Vector2(-144, 22), label, HORIZONTAL_ALIGNMENT_CENTER, 288, 24, color)
+	_meter.draw_string(FightPanel.TITLE, Vector2(-144, 22), label, HORIZONTAL_ALIGNMENT_CENTER, 288, FightPanel.fit(FightPanel.TITLE, label, 24, 275), color)
 	if fraction >= 0:
 		_meter.draw_rect(Rect2(-146, 31, 291, 4), Color("#514156"))
 		_meter.draw_rect(Rect2(-146, 31, fraction * 291, 4), color)

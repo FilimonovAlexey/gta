@@ -42,7 +42,9 @@ const RISING: AttackData = preload("res://data/attacks/player/rising.tres")
 const DROP: AttackData = preload("res://data/attacks/player/drop.tres")
 const NOVA: AttackData = preload("res://data/attacks/player/nova.tres")
 
-enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY, DODGE, PARRY, GRIP, DIVE }
+const TECHNIQUES: SpriteFrames = preload("res://assets/sprites/heroine/techniques/techniques.tres")
+
+enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY, DODGE, PARRY, GRIP, DIVE, FINISH }
 
 ## Прыжок: сколько секунд от отталкивания показывается кадр 0 анимации jump.
 const JUMP_TAKEOFF_TIME: float = 0.1
@@ -124,6 +126,7 @@ var _bot_attack_timer: float = 0.0
 
 func _ready() -> void:
 	super._ready()
+	sprite.add_clips(TECHNIQUES)
 	_flash_material.set_shader_parameter("suit", Game.profile.suit)
 	immortal = Debug.god_mode
 	Debug.god_mode_changed.connect(_on_god_mode_changed)
@@ -329,7 +332,25 @@ func _update_grip() -> void:
 		_special_attack(THROW)
 
 
+func begin_closeup() -> void:
+	super.begin_closeup()
+	_on_hit_taken()
+	_set_state(State.FINISH)
+	_hand.hide()
+	velocity = Vector2.ZERO
+	vertical_velocity = 0.0
+	_push_speed = 0.0
+
+
+func end_closeup() -> void:
+	height = 0.0
+	_set_state(State.IDLE)
+	super.end_closeup()
+
+
 func can_be_hit() -> bool:
+	if state == State.FINISH:
+		return false
 	if current_attack == NOVA and get_attack_phase() in [AttackPhase.STARTUP, AttackPhase.ACTIVE]:
 		return false
 	if reaction == Reaction.HURT and _reaction_time < stats.hit_protection:
@@ -618,14 +639,29 @@ func _find_pickup_in_reach() -> Pickup:
 	return null
 
 
+func _update_animation() -> ActorSprite.Shown:
+	# Хитбокс у быстрого броска и броска из захвата общий, а замахи разные.
+	if current_attack == THROW and reaction == Reaction.NONE:
+		if is_instance_valid(_held):
+			return show_animation_frame(&"heave", _attack_frame)
+		if Input.is_action_pressed("power") and get_attack_phase() == AttackPhase.ACTIVE and not attack_connected:
+			return show_animation_frame(&"grab", 0)
+	return super._update_animation()
+
+
 func _animate_behavior() -> ActorSprite.Shown:
 	match state:
 		State.GRIP:
-			return show_animation_frame(&"jab", 1)
+			return play_animation(&"grab")
 		State.DIVE:
-			return show_animation_frame(&"jump", 2)
+			return show_animation_once(&"dive", _state_time)
 		State.PARRY:
-			return show_animation_frame(&"cross", 0)
+			if _state_time < stats.parry_window:
+				return show_animation_progress(&"parry", _state_time / stats.parry_window)
+			return show_animation_progress(&"deflect", (_state_time - stats.parry_window) / stats.parry_recovery)
+		State.IDLE:
+			if counter_left > 0:
+				return show_animation_once(&"deflect", _state_time)
 		State.DODGE:
 			return show_animation_frame(&"pickup", 0)
 		State.WALK:
@@ -660,7 +696,7 @@ func equip(item: PickupData) -> void:
 
 
 func _position_weapon() -> void:
-	_hand.visible = (weapon != null or current_attack == CLUB) and reaction == Reaction.NONE and (
+	_hand.visible = (weapon != null or current_attack == CLUB) and reaction == Reaction.NONE and counter_left <= 0 and (
 			state in [State.IDLE, State.WALK] or current_attack in [TOSS, CLUB])
 	if not _hand.visible:
 		return

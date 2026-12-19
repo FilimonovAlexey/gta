@@ -6,9 +6,9 @@
 script = ExtResource("1_attack")
 name = "knee"
 damage = 30
-animation = &"kick"
-frame_durations = PackedFloat32Array(0.09, 0.105, 0.13, 0.21)
-active_frames = PackedInt32Array(1)
+animation = &"knee"
+frame_durations = PackedFloat32Array(0.03, 0.03, 0.03, 0.105, 0.085, 0.115, 0.14)
+active_frames = PackedInt32Array(3)
 hitbox_rect = Rect2(-5, -150, 112, 135)
 knockback = 128.0
 knockdown = true

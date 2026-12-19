@@ -2,8 +2,8 @@ class_name FightPanel
 extends Node2D
 ## Постоянная часть интерфейса. Значения берём у бойца и из событий уровня.
 
-const TITLE: Font = preload("res://assets/fonts/BarlowCondensed-BlackItalic.ttf")
-const LABEL: Font = preload("res://assets/fonts/BarlowCondensed-Bold.ttf")
+const TITLE: Font = preload("res://assets/fonts/title.tres")
+const LABEL: Font = preload("res://assets/fonts/label.tres")
 const PORTRAIT: Texture2D = preload("res://assets/ui/heroine.png")
 const INK := Color("#100e20")
 const PAPER := Color("#fff7df")
@@ -17,7 +17,7 @@ var _maximum: int
 var _trail: float
 var _score: int
 var _cleared: int = 0
-var _wave: String = ""
+var _wave: Vector2i
 var _damage_tween: Tween
 var _intro: bool = false
 var _hits: int = 0
@@ -25,8 +25,17 @@ var _chain_timer := Timer.new()
 var _shield_timer := Timer.new()
 var _dodge: float = 1.0
 var _gear: String
+var _uses: int
 var _player: Player
 var _ring_timer := Timer.new()
+
+
+## Вместить перевод в отведённую плашку без растяжения букв.
+static func fit(font: Font, text: String, size: int, width: float) -> int:
+	var needed: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	if needed <= width:
+		return size
+	return maxi(1, floori(size * width / needed))
 
 
 func setup(data: LevelData, player: Player) -> void:
@@ -85,7 +94,8 @@ func _on_hit(attacker: Actor, target: Actor, attack: AttackData, blocked: bool) 
 
 
 func _on_weapon(item: PickupData, uses: int) -> void:
-	_gear = "%s    x%d" % [item.display_name, uses] if item != null else ""
+	_gear = item.display_name if item != null else ""
+	_uses = uses
 	queue_redraw()
 
 
@@ -129,17 +139,17 @@ func _on_lives_changed(_value: int) -> void:
 
 
 func _on_wave(segment: int, wave: int) -> void:
-	_wave = "WAVE  %d / %d" % [wave + 1, _data.segments[segment].waves.size()]
+	_wave = Vector2i(wave + 1, _data.segments[segment].waves.size())
 	queue_redraw()
 
 
 func _on_duel(_segment: int) -> void:
-	_wave = ""
+	_wave = Vector2i.ZERO
 	queue_redraw()
 
 
 func _on_clear(segment: int) -> void:
-	_wave = ""
+	_wave = Vector2i.ZERO
 	_cleared = segment + 1
 	queue_redraw()
 
@@ -151,17 +161,18 @@ func _draw() -> void:
 	_draw_energy()
 	if not _gear.is_empty():
 		_slant(212, 151, 158, 29, INK)
-		draw_string(TITLE, Vector2(221, 173), _gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MINT)
+		draw_string(TITLE, Vector2(221, 173), "%s    x%d" % [tr(_gear), _uses], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MINT)
 	if not _shield_timer.is_stopped():
 		var keys: String = "K + J" if Input.get_connected_joypads().is_empty() else "A + X"
 		_slant(211, 118, 164, 29, INK)
-		draw_string(LABEL, Vector2(222, 140), "SHIELD    /    " + keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, GOLD)
+		draw_string(LABEL, Vector2(222, 140), tr("SHIELD") + "    /    " + keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, GOLD)
 	if _hits >= 2:
 		draw_set_transform(Vector2(32, 166), -0.08)
-		var combo: String = "%d HITS" % _hits
-		draw_string_outline(TITLE, Vector2.ZERO, combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, 12, INK)
-		draw_string(TITLE, Vector2(2, 3), combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, PINK)
-		draw_string(TITLE, Vector2.ZERO, combo, HORIZONTAL_ALIGNMENT_LEFT, -1, 50, GOLD)
+		var combo: String = tr("%d HITS") % _hits
+		var size: int = fit(TITLE, combo, 50, 163)
+		draw_string_outline(TITLE, Vector2.ZERO, combo, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 12, INK)
+		draw_string(TITLE, Vector2(2, 3), combo, HORIZONTAL_ALIGNMENT_LEFT, -1, size, PINK)
+		draw_string(TITLE, Vector2.ZERO, combo, HORIZONTAL_ALIGNMENT_LEFT, -1, size, GOLD)
 		draw_set_transform(Vector2.ZERO)
 	if not _intro:
 		_draw_stage()
@@ -179,7 +190,7 @@ func _draw_energy() -> void:
 	var tint: Color = GOLD if percent >= 1.0 else MINT
 	_slant(26, 661, 246, 39, INK)
 	_slant(31, 665, 79, 31, tint)
-	draw_string(TITLE, Vector2(42, 688), "RB   NOVA" if pad else "O   NOVA", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	draw_string(TITLE, Vector2(37, 688), ("RB   " if pad else "O   ") + tr("NOVA"), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, INK)
 	_slant(117, 673, 142, 15, Color("#493247"))
 	if percent > 0:
 		_slant(117, 673, 142 * percent, 15, tint)
@@ -187,11 +198,11 @@ func _draw_energy() -> void:
 		_slant(117 + 28.4 * i, 673, 3, 15, INK)
 	var hint := ""
 	if _player.state == Player.State.GRIP:
-		hint = "X   KNEE    /    RELEASE B   THROW" if pad else "J   KNEE    /    RELEASE U   THROW"
+		hint = tr("%s   KNEE    /    RELEASE %s   THROW") % ["X" if pad else "J", "B" if pad else "U"]
 	elif _player.counter_left > 0:
-		hint = "X   COUNTER!" if pad else "J   COUNTER!"
+		hint = ("X" if pad else "J") + "   " + tr("COUNTER!")
 	elif not _ring_timer.is_stopped():
-		hint = "RING OUT!"
+		hint = tr("RING OUT!")
 	if not hint.is_empty():
 		_slant(34, 626, TITLE.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 24, 33, INK)
 		draw_string(TITLE, Vector2(48, 650), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, GOLD)
@@ -202,16 +213,16 @@ func _draw_player() -> void:
 	_slant(63, 27, 320, 57, PINK)
 	_slant(63, 22, 320, 57, INK)
 	_slant(65, 79, 196, 26, INK)
-	draw_string(TITLE, Vector2(133, 47), "HP", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
+	draw_string(TITLE, Vector2(133, 47), tr("HP"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
 	draw_string(LABEL, Vector2(170, 46), "%d / %d" % [_health, _maximum], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, PAPER)
-	draw_string(LABEL, Vector2(125, 98), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PAPER)
+	draw_string(LABEL, Vector2(125, 98), tr("SCORE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, PAPER)
 	draw_string(TITLE, Vector2(180, 100), "%06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GOLD)
 	_slant(261, 79, 108, 26, INK)
 	_slant(264, 101, 92, 4, Color("#493247"))
 	if _dodge > 0.0:
 		_slant(264, 101, 92 * _dodge, 4, MINT)
 	var key: String = "L" if Input.get_connected_joypads().is_empty() else "Y"
-	draw_string(LABEL, Vector2(276, 97), key + "   DODGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, MINT if _dodge >= 1.0 else Color("#998da3"))
+	draw_string(LABEL, Vector2(276, 97), key + "   " + tr("DODGE"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, MINT if _dodge >= 1.0 else Color("#998da3"))
 	var ratio: float = float(_health) / _maximum
 	var fill: Color = MINT if ratio > 0.25 else PINK
 	_slant(126, 53, 234, 18, Color("#493247"))
@@ -222,7 +233,7 @@ func _draw_player() -> void:
 		_slant(129.5, 53, 234 * ratio, 4, fill.lightened(0.5))
 	for i in range(1, 10):
 		_slant(126 + 23.4 * i, 53, 2, 18, INK)
-	draw_string(LABEL, Vector2(266, 45), "LIVES", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
+	draw_string(LABEL, Vector2(251, 45), tr("LIVES"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
 	for i in Game.difficulty.lives:
 		var w: float = 49.0 / Game.difficulty.lives
 		_slant(312 + w * i, 30, w - 3.0, 15, PINK if i < Game.lives else Color("#493247"))
@@ -235,13 +246,13 @@ func _draw_player() -> void:
 
 
 func _draw_stage() -> void:
-	var title: String = _data.display_name
+	var title: String = tr(_data.display_name)
 	var w: float = ceilf(TITLE.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x)
 	var x: float = 1236.0 - w
 	_slant(x - 95, 26, w + 102, 43, PINK)
 	_slant(x - 90, 21, w + 102, 43, INK)
 	_slant(x - 85, 25, 71, 35, GOLD)
-	draw_string(LABEL, Vector2(x - 76, 49), "STAGE %02d" % (Game.level_index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
+	draw_string(LABEL, Vector2(x - 76, 49), tr("STAGE %02d") % (Game.level_index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK)
 	draw_string(TITLE, Vector2(x, 54), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PAPER)
 	# Пять делений соответствуют замкам камеры, у пройденных меняется цвет.
 	var count: int = _data.segments.size()
@@ -252,9 +263,9 @@ func _draw_stage() -> void:
 		var left: float = 1243 - 23 * (count - i)
 		_slant(left - 2, 71, 23, 10, INK)
 		_slant(left, 73, 19, 6, color)
-	if not _wave.is_empty():
-		_slant(1129, 84, 108, 28, INK)
-		draw_string(TITLE, Vector2(1141, 106), _wave, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, GOLD)
+	if _wave.x > 0:
+		_slant(1094, 84, 143, 28, INK)
+		draw_string(TITLE, Vector2(1098, 106), tr("WAVE  %d / %d") % [_wave.x, _wave.y], HORIZONTAL_ALIGNMENT_CENTER, 135, 22, GOLD)
 
 
 ## x — нижний левый угол по горизонтали, y — верх плашки.

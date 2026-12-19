@@ -296,6 +296,33 @@ func set_walk_bounds(bounds: Rect2) -> void:
 	position = _clamp_to_bounds(position)
 
 
+## После подтверждённого нокаута режиссёр покадрово ведёт позы обоих
+## бойцов. Возобновление физики не создаёт второго попадания.
+func begin_closeup() -> void:
+	set_physics_process(false)
+	stop_attack()
+	sprite.pause()
+	_flash_time = 0
+	_flash_material.set_shader_parameter("flash_amount", 0.0)
+	_flash_material.set_shader_parameter("alpha", 1.0)
+	visual.rotation = 0
+	arm.hide()
+	queue_redraw()
+
+
+func pose_closeup(clip: StringName, frame_index: int, lift: float, flash: float = 0.0) -> void:
+	visual.scale.x = facing
+	visual.position = Vector2(0, -lift)
+	_flash_material.set_shader_parameter("flash_amount", flash)
+	show_animation_frame(clip, frame_index)
+
+
+func end_closeup() -> void:
+	_hitstop_time = 0
+	set_physics_process(true)
+	_update_visual()
+
+
 ## Заморозить бойца на t секунд (хитстоп). Перекрывающиеся заморозки не суммируются.
 func freeze(t: float) -> void:
 	_hitstop_time = maxf(_hitstop_time, t)

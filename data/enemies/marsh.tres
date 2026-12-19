@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_data")
 display_name = "MARSH JACK"
+finish_lift = 28.0
 accent = Color(0.63, 0.97, 0.14, 1)
 max_health = 142
 walk_speed_x = 232.0

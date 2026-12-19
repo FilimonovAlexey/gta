@@ -71,6 +71,8 @@ func _ready() -> void:
 	var can_write: bool = (not OS.get_cmdline_user_args().has("--autoplay") and not direct_start
 			and DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("--script"))
 	profile.setup(BrawlProfile.FILE, can_write)
+	TranslationServer.add_translation(preload("res://data/i18n/ru.po"))
+	TranslationServer.set_locale(profile.language)
 	Debug.toggled.connect(_on_debug)
 	Events.hit_landed.connect(_on_hit)
 	Events.level_cleared.connect(_on_clear)
