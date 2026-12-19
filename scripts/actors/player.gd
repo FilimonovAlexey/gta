@@ -19,7 +19,7 @@ extends Actor
 ## - Анимации: idle, walk (скорость по движению), jump (кадр 0 — отталкивание, 1 — весь полёт,
 ##   2 — приземление LAND), удары — по своим AttackData, pickup (нет — запасной кадр), victory.
 ## - С пользовательским аргументом --autoplay вместо игрока управляет бот.
-## - Здоровье и смерть пока только в выводе отладки; бессмертие — Debug.god_mode,
+## - После смерти уровень тратит жизнь и возвращает героиню на место. Бессмертие — Debug.god_mode,
 ##   R в режиме отладки воскрешает.
 
 enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY }
@@ -109,9 +109,10 @@ func _read_controls(delta: float) -> void:
 		attack_pressed = _read_bot_input(delta)
 	else:
 		_input_move = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		if Input.is_action_just_pressed("jump"):
-			_jump_pressed = true
-		attack_pressed = Input.is_action_just_pressed("attack")
+		if Engine.get_physics_frames() > Game.menu_closed_frame + 1:
+			if Input.is_action_just_pressed("jump"):
+				_jump_pressed = true
+			attack_pressed = Input.is_action_just_pressed("attack")
 	if attack_pressed:
 		_attack_buffer = stats.attack_buffer_time
 	else:
@@ -289,8 +290,19 @@ func _on_god_mode_changed(is_on: bool) -> void:
 
 func _on_revive_requested() -> void:
 	if not is_alive():
-		_set_state(State.IDLE)
-		revive(position)
+		respawn()
+
+
+func respawn() -> void:
+	_set_state(State.IDLE)
+	_state_time = 0.0
+	_attack_buffer = 0.0
+	_jump_pressed = false
+	_next_combo_index = 0
+	_air_attack_used = false
+	_victory_wait = 0.0
+	revive(position, Game.RULES.respawn_protection)
+	Sound.effect(&"revive", -3)
 
 
 func _walk_from_input() -> void:

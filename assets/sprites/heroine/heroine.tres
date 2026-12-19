@@ -44,6 +44,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/walk_05.png" id="41_gpdnc"]
 [ext_resource type="Texture2D" path="res://assets/sprites/heroine/walk_06.png" id="42_rt6c1"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/poses/jab_return.png" id="pose_jab_return"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/poses/cross_return.png" id="pose_cross_return"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/poses/kick_return.png" id="pose_kick_return"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroine/poses/uppercut_return.png" id="pose_uppercut_return"]
+
 [resource]
 animations = [{
 "frames": [{
@@ -52,6 +57,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("2_5xmgg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("pose_cross_return")
 }, {
 "duration": 1.0,
 "texture": ExtResource("3_etr5k")
@@ -119,6 +127,9 @@ animations = [{
 "texture": ExtResource("17_ld3nr")
 }, {
 "duration": 1.0,
+"texture": ExtResource("pose_jab_return")
+}, {
+"duration": 1.0,
 "texture": ExtResource("18_me2bs")
 }],
 "loop": 0,
@@ -161,6 +172,9 @@ animations = [{
 "texture": ExtResource("26_mbehi")
 }, {
 "duration": 1.0,
+"texture": ExtResource("pose_kick_return")
+}, {
+"duration": 1.0,
 "texture": ExtResource("27_5hg7u")
 }],
 "loop": 0,
@@ -195,6 +209,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("32_uggq1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("pose_uppercut_return")
 }, {
 "duration": 1.0,
 "texture": ExtResource("33_bqsi4")

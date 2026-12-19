@@ -26,7 +26,6 @@ func _ready() -> void:
 	add_child(_go)
 	hide_go()
 	hide_banner()
-	Events.player_died.connect(_on_player_died)
 
 
 func setup(data: LevelData, player: Player) -> void:
@@ -92,11 +91,6 @@ func hide_banner() -> void:
 	_banner.hide()
 
 
-func _on_player_died() -> void:
-	hide_go()
-	flash_banner("K.O.", 2.0)
-
-
 func _draw_banner() -> void:
 	var half: float = ceilf(FONT.get_string_size(_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 82).x * 0.5)
 	var edge: float = half + 30.0
@@ -142,6 +136,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(_tips):
 		return
 	if not (event.is_action_pressed("move_right") or event.is_action_pressed("move_down")
+			or event.is_action_pressed("move_left") or event.is_action_pressed("move_up")
 			or event.is_action_pressed("attack") or event.is_action_pressed("jump")):
 		return
 	set_process_unhandled_input(false)

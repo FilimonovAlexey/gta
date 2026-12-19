@@ -36,11 +36,12 @@ func setup(data: LevelData, player: Player) -> void:
 	_chain_timer.timeout.connect(_reset_chain)
 	Events.hit_landed.connect(_on_hit)
 	Game.score_changed.connect(_on_score_changed)
+	Game.lives_changed.connect(_on_lives_changed)
 	Events.wave_started.connect(_on_wave)
 	Events.segment_cleared.connect(_on_clear)
 	if not data.display_name.is_empty():
 		_intro = true
-		get_tree().create_timer(LevelDirector.TITLE_TIME).timeout.connect(_on_intro_ended)
+		get_tree().create_timer(LevelDirector.TITLE_TIME, false).timeout.connect(_on_intro_ended)
 	queue_redraw()
 
 
@@ -90,6 +91,11 @@ func _on_score_changed(value: int) -> void:
 	queue_redraw()
 
 
+func _on_lives_changed(_value: int) -> void:
+	_reset_chain()
+	queue_redraw()
+
+
 func _on_wave(segment: int, wave: int) -> void:
 	_wave = "WAVE  %d / %d" % [wave + 1, _data.segments[segment].waves.size()]
 	queue_redraw()
@@ -135,8 +141,10 @@ func _draw_player() -> void:
 		_slant(129.5, 53, 234 * ratio, 4, fill.lightened(0.5))
 	for i in range(1, 10):
 		_slant(126 + 23.4 * i, 53, 2, 18, INK)
-	for i in 3:
-		_slant(327 + 12 * i, 29, 7, 16, PINK)
+	draw_string(LABEL, Vector2(266, 45), "LIVES", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, PAPER)
+	for i in Game.RULES.lives:
+		var w: float = 49.0 / Game.RULES.lives
+		_slant(312 + w * i, 30, w - 3.0, 15, PINK if i < Game.lives else Color("#493247"))
 	_slant(22, 16, 92, 92, INK, 15)
 	_slant(26, 20, 84, 84, PAPER, 14)
 	# Вырезаем портрет по наклонной рамке, сохраняя пропорции лица.

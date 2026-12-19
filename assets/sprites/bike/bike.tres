@@ -13,14 +13,24 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/bike/walk_05.png" id="5_pge4s"]
 [ext_resource type="Texture2D" path="res://assets/sprites/bike/walk_06.png" id="6_kea4j"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/prepare.png" id="pose_prepare"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/recover.png" id="pose_recover"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bike/poses/rise.png" id="pose_rise"]
+
 [resource]
 animations = [{
 "frames": [{
+"duration": 1.0,
+"texture": ExtResource("pose_prepare")
+}, {
 "duration": 1.0,
 "texture": ExtResource("1_8w2cs")
 }, {
 "duration": 1.0,
 "texture": ExtResource("2_6ruoh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("pose_recover")
 }, {
 "duration": 1.0,
 "texture": ExtResource("3_es4tq")
@@ -34,10 +44,13 @@ animations = [{
 "texture": ExtResource("4_w3kuu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_n8s6e")
+"texture": ExtResource("pose_rise")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_otvw7")
+"texture": ExtResource("pose_prepare")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_es4tq")
 }],
 "loop": 0,
 "name": &"getup",

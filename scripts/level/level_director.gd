@@ -53,7 +53,7 @@ func _ready() -> void:
 	_aim_camera()
 	_release_x = camera.global_position.x
 	if hud != null:
-		get_tree().create_timer(TITLE_TIME).timeout.connect(_prompt_start)
+		get_tree().create_timer(TITLE_TIME, false).timeout.connect(_prompt_start)
 
 
 ## В начале улица пуста. Если за время титра игрок ещё не пошёл, показываем направление.
@@ -167,7 +167,7 @@ func _finish_level() -> void:
 	if hud != null:
 		hud.show_banner("STAGE CLEAR")
 	# Через подключение, а не await: если уровень сменят раньше (F2–F6), связь пропадёт вместе с узлом.
-	get_tree().create_timer(LEVEL_CLEAR_DELAY).timeout.connect(_on_level_clear_timeout)
+	get_tree().create_timer(LEVEL_CLEAR_DELAY, false).timeout.connect(_on_level_clear_timeout)
 
 
 func _on_level_clear_timeout() -> void:

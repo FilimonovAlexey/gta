@@ -11,6 +11,10 @@ extends Node
 ## class_name не задаётся намеренно: он конфликтовал бы с именем autoload.
 
 signal score_changed(value: int)
+signal lives_changed(value: int)
+
+const RULES: RunRules = preload("res://data/run_rules.tres")
+const TITLE_SCENE := "res://scenes/main/main.tscn"
 
 ## Данные уровней по порядку сюжета.
 const LEVELS: Array[String] = [
@@ -29,23 +33,48 @@ var score: int = 0:
 		score = value
 		score_changed.emit(value)
 ## Оставшиеся жизни героини.
-var lives: int = 3
+var lives: int = RULES.lives:
+	set(value):
+		lives = value
+		lives_changed.emit(value)
 ## Индекс текущего уровня в LEVELS.
 var level_index: int = 0
+var direct_start: bool = false
+var first_level: int = 0
+## Нажатие A/J в меню не переносится на первый такт боя.
+var menu_closed_frame: int = -2
 
 
 func _init() -> void:
 	# В _init, а не в _ready: _ready автозагрузок идёт уже после _enter_tree главной сцены,
 	# а Level спрашивает уровень именно там.
 	for arg in OS.get_cmdline_user_args():
+		if arg in ["--autoplay", "--debug-draw", "--god-mode"]:
+			direct_start = true
 		if arg.begins_with("--level="):
+			direct_start = true
 			level_index = clampi(arg.get_slice("=", 1).to_int() - 1, 0, LEVELS.size() - 1)
+	first_level = level_index
 
 
 func _ready() -> void:
 	Events.enemy_defeated.connect(_on_enemy_defeated)
 	Events.pickup_collected.connect(_on_pickup_collected)
 	Debug.level_requested.connect(load_level)
+
+
+func start_run(index: int = 0) -> void:
+	menu_closed_frame = Engine.get_physics_frames()
+	first_level = index
+	score = 0
+	lives = RULES.lives
+	load_level(index)
+
+
+func show_title() -> void:
+	get_tree().paused = false
+	direct_start = false
+	get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
 
 
 ## Данные текущего уровня (null — если файла нет).
@@ -58,6 +87,8 @@ func get_current_level_data() -> LevelData:
 func load_level(index: int) -> void:
 	if index < 0 or index >= LEVELS.size():
 		return
+	get_tree().paused = false
+	direct_start = false
 	level_index = index
 	print("Загрузка уровня %d (очки %d, жизни %d)" % [index + 1, score, lives])
 	get_tree().change_scene_to_file.call_deferred(LEVEL_SCENE)

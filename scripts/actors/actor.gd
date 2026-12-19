@@ -173,6 +173,8 @@ func _ready() -> void:
 		add_to_flash_material(child as CanvasItem)
 	sprite.setup(stats.sprite_frames_path, stats.animation_fallbacks)
 	sprite.frame_changed.connect(_on_sprite_frame_changed)
+	if sprite.is_ready():
+		landed.connect(_play_landing)
 	var is_player: bool = team == Team.PLAYER
 	hurtbox.collision_layer = LAYER_PLAYER_HURTBOX if is_player else LAYER_ENEMY_HURTBOX
 	hitbox.collision_mask = LAYER_ENEMY_HURTBOX if is_player else LAYER_PLAYER_HURTBOX
@@ -379,7 +381,7 @@ func kill() -> void:
 
 
 ## Вернуть бойца к жизни в точке at с полным здоровьем.
-func revive(at: Vector2) -> void:
+func revive(at: Vector2, protection: float = 0.0) -> void:
 	stop_attack()
 	_set_reaction(Reaction.NONE)
 	health = stats.max_health
@@ -389,7 +391,8 @@ func revive(at: Vector2) -> void:
 	_hitstop_time = 0.0
 	_flash_time = 0.0
 	_push_speed = 0.0
-	_invuln_time = 0.0
+	_invuln_time = protection
+	_blink_clock = 0.0
 	_chain_hits = 0
 	_since_last_hit = INF
 	position = _clamp_to_bounds(at)
@@ -592,6 +595,8 @@ func _sync_attack_frame() -> void:
 
 
 func _on_sprite_frame_changed() -> void:
+	if team == Team.PLAYER and sprite.animation == &"walk" and sprite.frame in [1, 4]:
+		Sound.effect(&"step", -15.0)
 	if current_attack == null or sprite.animation != current_attack.animation:
 		return
 	if not sprite.has_own(current_attack.animation):
@@ -604,9 +609,14 @@ func _on_sprite_frame_changed() -> void:
 func _apply_attack_frame(index: int) -> void:
 	var is_active_frame: bool = index >= 0 and current_attack != null and current_attack.is_active_frame(index)
 	if is_active_frame and not hitbox.is_active():
+		Sound.effect(&"swing", -7.0 if team == Team.PLAYER else -10.0)
 		hitbox.activate(current_attack, facing)
 	elif not is_active_frame and hitbox.is_active():
 		hitbox.deactivate()
+
+
+func _play_landing() -> void:
+	Sound.effect(&"land", -5.0 if reaction != Reaction.NONE else -10.0)
 
 
 func _check_hits() -> void:

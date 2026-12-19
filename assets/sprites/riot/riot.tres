@@ -13,14 +13,24 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/riot/walk_05.png" id="5_r20x3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/riot/walk_06.png" id="6_hxfcr"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/prepare.png" id="pose_prepare"]
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/recover.png" id="pose_recover"]
+[ext_resource type="Texture2D" path="res://assets/sprites/riot/poses/rise.png" id="pose_rise"]
+
 [resource]
 animations = [{
 "frames": [{
+"duration": 1.0,
+"texture": ExtResource("pose_prepare")
+}, {
 "duration": 1.0,
 "texture": ExtResource("1_f1faf")
 }, {
 "duration": 1.0,
 "texture": ExtResource("2_y71pj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("pose_recover")
 }, {
 "duration": 1.0,
 "texture": ExtResource("3_x57a8")
@@ -34,10 +44,13 @@ animations = [{
 "texture": ExtResource("4_3sw8d")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_mict3")
+"texture": ExtResource("pose_rise")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_xkjb0")
+"texture": ExtResource("pose_prepare")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_x57a8")
 }],
 "loop": 0,
 "name": &"getup",

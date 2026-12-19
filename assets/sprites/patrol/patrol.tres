@@ -13,14 +13,24 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/patrol/walk_05.png" id="5_713g4"]
 [ext_resource type="Texture2D" path="res://assets/sprites/patrol/walk_06.png" id="6_11cbx"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/patrol/poses/prepare.png" id="pose_prepare"]
+[ext_resource type="Texture2D" path="res://assets/sprites/patrol/poses/recover.png" id="pose_recover"]
+[ext_resource type="Texture2D" path="res://assets/sprites/patrol/poses/rise.png" id="pose_rise"]
+
 [resource]
 animations = [{
 "frames": [{
+"duration": 1.0,
+"texture": ExtResource("pose_prepare")
+}, {
 "duration": 1.0,
 "texture": ExtResource("1_ykffv")
 }, {
 "duration": 1.0,
 "texture": ExtResource("2_e51n2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("pose_recover")
 }, {
 "duration": 1.0,
 "texture": ExtResource("3_3w52k")
@@ -34,10 +44,13 @@ animations = [{
 "texture": ExtResource("4_rd1p5")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_0wilg")
+"texture": ExtResource("pose_rise")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_28rxb")
+"texture": ExtResource("pose_prepare")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_3w52k")
 }],
 "loop": 0,
 "name": &"getup",

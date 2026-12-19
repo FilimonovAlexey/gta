@@ -38,12 +38,46 @@ func _ready() -> void:
 		return
 	print("Уровень %d: %s (%s)" % [Game.level_index + 1, level_data.display_name, level_data.level_id])
 	build_backdrop(level_data, background, foreground)
+	Sound.enter(level_data.level_id)
+	var life := StageLife.new()
+	life.stage = level_data.level_id
+	background.add_child(life)
 	var player := street.get_node_or_null("World/Player") as Player
 	if player != null:
 		player.set_walk_bounds(street.get_walk_bounds())
 		player.position = player.walk_bounds.get_center() if not player.walk_bounds.has_point(level_data.player_start) else level_data.player_start
 		($Hud as LevelHud).setup(level_data, player)
 	_place_props()
+	Events.player_died.connect(_on_player_died.bind(player))
+	Events.boss_arena_reached.connect(_on_demo_end)
+
+
+func _on_player_died(player: Player) -> void:
+	Game.lives = maxi(Game.lives - 1, 0)
+	var hud := $Hud as LevelHud
+	hud.hide_go()
+	hud.flash_banner("K.O.", Game.RULES.respawn_delay)
+	get_tree().create_timer(Game.RULES.respawn_delay, false).timeout.connect(_after_ko.bind(player))
+
+
+func _after_ko(player: Player) -> void:
+	if player.is_alive():
+		return
+	if Game.lives > 0:
+		player.respawn()
+		print("Возрождение. Жизни: ", Game.lives)
+	else:
+		($Menu as GameMenu).finish_run(false)
+
+
+func _on_demo_end() -> void:
+	if not OS.get_cmdline_user_args().has("--autoplay"):
+		get_tree().create_timer(1.8, false).timeout.connect(_show_result)
+
+
+func _show_result() -> void:
+	($Hud as LevelHud).hide_banner()
+	($Menu as GameMenu).finish_run(true)
 
 
 ## Слои параллакса и фон арены уровня data в узлы background (за бойцами) и foreground (перед ними).

@@ -288,14 +288,20 @@ class CharacterJob:
     def spec(self) -> dict:
         # Отдельные позы уже выровнены по опоре. Нарезка листов их не трогает.
         # Полные анимации из art_source имеют приоритет над короткими.
-        animations = self.animations.copy()
+        animations = [dict(a) for a in self.animations]
+        # Возврат из удара занимает часть прежнего восстановления.
+        for anim in animations:
+            pose = anim["name"] + "_return.png"
+            if len(anim["frames"]) == 3 and os.path.isfile(os.path.join(self.out_dir, "poses", pose)):
+                path = f"res://assets/sprites/{self.name}/poses/{pose}"
+                anim["frames"] = anim["frames"][:2] + [path] + anim["frames"][2:]
         existing = {a["name"] for a in animations}
         for anim, poses in {
             "idle": ["idle"],
-            "attack": ["windup", "strike", "idle"],
+            "attack": ["prepare", "windup", "strike", "recover", "idle"],
             "hurt": ["hurt"],
             "knockdown": ["hurt", "fall", "down"],
-            "getup": ["down", "fall", "hurt"],
+            "getup": ["down", "rise", "prepare", "idle"],
             "pickup": ["pickup"],
         }.items():
             if anim in existing or not all(os.path.isfile(os.path.join(self.out_dir, "poses", p + ".png")) for p in poses):
