@@ -44,8 +44,8 @@ func _physics_process(delta: float) -> void:
 		_autoplay_next_type += 1
 
 
-## Создать врага типа data за краем экрана side (1 — справа, -1 — слева, 0 — случайно;
-## если там конец улицы — за другим) на глубине depth (0..1 в полосе ходьбы, < 0 — случайно).
+## Создать врага типа data за краем экрана side (1 — справа, -1 — слева, 0 — случайно).
+## depth от 0 до 1 в полосе ходьбы, отрицательная глубина — случайная.
 func spawn(data: EnemyData, side: int = 0, depth: float = -1.0) -> Enemy:
 	if street == null or enemy_scene == null or data == null:
 		push_error("EnemySpawner: не заданы street, enemy_scene или data")
@@ -56,14 +56,12 @@ func spawn(data: EnemyData, side: int = 0, depth: float = -1.0) -> Enemy:
 		side = 1 if randf() < 0.5 else -1
 	var y: float = bounds.position.y + bounds.size.y * (depth if depth >= 0.0 else randf())
 	var x: float = _offscreen_x(view, side)
-	if x < bounds.position.x or x > bounds.end.x:
-		side = -side
-		x = _offscreen_x(view, side)
 	var entry_x: float = view.position.x + entry_inset if side < 0 else view.end.x - entry_inset
 	var enemy := enemy_scene.instantiate() as Enemy
 	enemy.data = data
 	enemy.set_enter_point(Vector2(entry_x, y))
 	street.spawn_actor(enemy, Vector2(x, y))
+	enemy.enter_from(Vector2(x, y))
 	print("Спавн врага: %s (%s)" % [data.enemy_type, "справа" if side > 0 else "слева"])
 	return enemy
 

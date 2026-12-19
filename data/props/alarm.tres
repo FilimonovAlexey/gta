@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PropData" format=3]
+
+[ext_resource type="Script" path="res://scripts/props/prop_data.gd" id="1_prop"]
+
+[resource]
+script = ExtResource("1_prop")
+max_health = 2
+knockdown_launch_velocity = 280.0
+death_blink_time = 0.42
+prop_type = "alarm"
+body_size = Vector2(60, 117)
+texture_path = "res://assets/backgrounds/breakables/alarm.png"
+broken_texture_path = "res://assets/backgrounds/breakables/alarm_broken.png"
+hurtbox_height = 170.0
+hits_to_break = 2

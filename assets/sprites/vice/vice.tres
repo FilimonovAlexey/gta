@@ -1,0 +1,105 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/idle.png" id="1_4mbf5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/windup.png" id="2_tm5nw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/strike.png" id="3_cwa7x"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/recover.png" id="4_6j5fv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/down.png" id="5_ol5vs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/rise.png" id="6_rvgn6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/hurt.png" id="7_xi67u"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/fall.png" id="8_yvnpy"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/stride_a.png" id="9_yhv2t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/step_a.png" id="10_13uws"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/stride_b.png" id="11_ynsyl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/vice/poses/step_b.png" id="12_qk04b"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_4mbf5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_tm5nw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_cwa7x")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_6j5fv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_4mbf5")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_ol5vs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_rvgn6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_6j5fv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_4mbf5")
+}],
+"loop": 0,
+"name": &"getup",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_xi67u")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_4mbf5")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_xi67u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_yvnpy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_ol5vs")
+}],
+"loop": 0,
+"name": &"knockdown",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_yhv2t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_13uws")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_ynsyl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_qk04b")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 10.0
+}]
+metadata/frame_size = Vector2(704, 464)
+metadata/pivot = Vector2(352, 456)
+metadata/display_scale = 0.5
+metadata/sprite_offset = Vector2(0, -224)

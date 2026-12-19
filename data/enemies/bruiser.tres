@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/enemy_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/attacks/bruiser/haymaker.tres" id="3_move"]
+
+[resource]
+script = ExtResource("1_data")
+max_health = 90
+walk_speed_x = 167.0
+walk_speed_y = 109.0
+sprite_frames_path = "res://assets/sprites/bruiser/bruiser.tres"
+walk_stride = 148.0
+hurtbox_rect = Rect2(-35, -198, 70, 198)
+shadow_radius = Vector2(52, 14)
+hurt_time = 0.29
+knockdown_launch_velocity = 405.0
+down_time = 0.68
+getup_time = 0.36
+getup_invuln_time = 0.37
+death_blink_time = 0.77
+hits_to_knockdown = 4
+enemy_type = "bruiser"
+attacks = Array[ExtResource("2_attack")]([ExtResource("3_move")])
+attack_range = 135.0
+preferred_distance = 225.0
+aggression = 0.68
+score = 180
+turn_delay = 0.24
+retreat_after_attack_chance = 0.12
+retreat_after_hit_chance = 0.13
+retreat_distance = 100.0
+armored_windup = true

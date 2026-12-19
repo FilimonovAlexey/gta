@@ -77,7 +77,11 @@ func collect_hits() -> Array[Actor]:
 		var target: Actor = hurtbox.actor
 		if target == null or target == actor or _hit_actors.has(target):
 			continue
-		if absf(target.global_position.y - actor.global_position.y) > depth_tolerance:
+		var offset: Vector2 = target.global_position - actor.global_position
+		if attack.ground_radius != Vector2.ZERO:
+			if target.is_airborne() or (offset / attack.ground_radius).length_squared() > 1.0:
+				continue
+		elif absf(offset.y) > depth_tolerance:
 			continue
 		if not target.can_be_hit():
 			continue

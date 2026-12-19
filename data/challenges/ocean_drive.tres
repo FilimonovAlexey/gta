@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/challenge_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attacks/hazards/traffic.tres" id="attack"]
+
+[resource]
+script = ExtResource("1")
+kind = 3
+hint = "DODGE TRAFFIC"
+attack = ExtResource("attack")
+interval = 8.5
+warning = 1.55
+first_hit_delay = 3.23
+jump_clearance = 46.0
+speed = 1040.0
+radius = Vector2(144, 36)

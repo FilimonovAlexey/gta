@@ -40,3 +40,11 @@ extends ActorStats
 @export var has_shield: bool = false
 ## С какой скоростью щит отталкивает ударившего, px/с.
 @export var shield_pushback: float = 200.0
+
+@export_group("Особенности")
+## Лёгкие удары наносят урон, но не сбивают замах.
+@export var armored_windup: bool = false
+## Болотные сапоги позволяют идти по топи с обычной скоростью.
+@export var marsh_boots: bool = false
+## Боковой отход по глубине после серии.
+@export var sidestep_distance: float = 0.0

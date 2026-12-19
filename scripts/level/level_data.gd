@@ -14,6 +14,8 @@ extends Resource
 @export var walk_bottom: float = 680.0
 ## Где стоит героиня в начале.
 @export var player_start: Vector2 = Vector2(300.0, 560.0)
+## Правило боя для данной локации.
+@export var challenge: ChallengeData
 ## Сегменты по порядку (lock_x возрастает).
 @export var segments: Array[LevelSegment] = []
 ## Слои параллакса сзади наперёд.

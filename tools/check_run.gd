@@ -90,9 +90,12 @@ func _check() -> void:
 	await _snapshot("opening")
 	await _wait_frames(79)
 	await _snapshot("opened")
-	player.position.x = 1460
-	camera.position.x = 1500
+	var first_stop: float = camera.get("stop_x")
+	player.position.x = first_stop - 40
+	camera.position.x = first_stop
 	await _wait_frames(7)
+	var initial_count: int = director.call("count_alive_enemies")
+	_expect(initial_count > 0, "Начало первой волны")
 	var wave_clock: float = director.get("_wave_time")
 	await _press(&"pause")
 	await _wait_frames(48)
@@ -113,7 +116,7 @@ func _check() -> void:
 		_expect(game.get("lives") == life, "Остаток жизней %s" % life)
 		if life > 0:
 			_expect(player.call("is_alive") and player.get("health") == 100 and not player.call("can_be_hit"), "Полное здоровье и защита")
-			_expect(game.get("score") == 810 and director.get("segment_index") == 0 and director.call("count_alive_enemies") == 2, "Счёт и волна сохранены")
+			_expect(game.get("score") == 810 and director.get("segment_index") == 0 and director.call("count_alive_enemies") == initial_count, "Счёт и волна сохранены")
 	_expect(paused and not player.call("is_alive"), "Конец игры после третьей смерти")
 	await _snapshot("lost")
 	await _press(&"ui_accept")

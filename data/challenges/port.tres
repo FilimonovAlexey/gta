@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/challenge_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attacks/hazards/cargo.tres" id="attack"]
+[ext_resource type="Resource" path="res://data/enemies/boss.tres" id="boss"]
+
+[resource]
+script = ExtResource("1")
+kind = 4
+hint = "BAIT THE CRANE"
+attack = ExtResource("attack")
+boss = ExtResource("boss")
+interval = 7.8
+warning = 1.68
+first_hit_delay = 2.964
+radius = Vector2(107, 52)

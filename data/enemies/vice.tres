@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/enemy_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/attacks/vice/snap.tres" id="3_move"]
+[ext_resource type="Resource" path="res://data/attacks/vice/roundhouse.tres" id="4_move"]
+
+[resource]
+script = ExtResource("1_data")
+max_health = 51
+walk_speed_x = 312.0
+walk_speed_y = 202.0
+sprite_frames_path = "res://assets/sprites/vice/vice.tres"
+walk_stride = 148.0
+hurtbox_rect = Rect2(-23, -176, 46, 176)
+shadow_radius = Vector2(40, 14)
+hurt_time = 0.29
+knockdown_launch_velocity = 405.0
+down_time = 0.68
+getup_time = 0.36
+getup_invuln_time = 0.37
+death_blink_time = 0.77
+hits_to_knockdown = 4
+enemy_type = "vice"
+attacks = Array[ExtResource("2_attack")]([ExtResource("3_move"), ExtResource("4_move")])
+attack_range = 127.0
+preferred_distance = 185.0
+aggression = 0.82
+score = 165
+turn_delay = 0.09
+retreat_after_attack_chance = 0.96
+retreat_after_hit_chance = 0.7
+retreat_distance = 94.0
+sidestep_distance = 86.0

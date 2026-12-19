@@ -38,10 +38,8 @@ func _process(delta: float) -> void:
 	if stage == "cellblock":
 		_unlock(722, _time > 0.65)
 		_unlock(1622, _cleared >= 1)
-		_unlock(7202, _cleared >= 4)
 	elif stage == "yard":
 		_unlock(3247, _cleared >= 1)
-		_unlock(7567, _cleared >= 4)
 	elif stage == "ocean_drive":
 		for i in 5:
 			if absf(_car_x(i) - _view.get_center().x) < 405 and _time >= _next_pass.get(i, 0.0):

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CommanderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/commander_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/attacks/boss/rush.tres" id="3_move"]
+[ext_resource type="Resource" path="res://data/attacks/boss/hook.tres" id="4_move"]
+[ext_resource type="Resource" path="res://data/attacks/boss/quake.tres" id="5_move"]
+[ext_resource type="Resource" path="res://data/attacks/boss/cross.tres" id="6_move"]
+
+[resource]
+script = ExtResource("1_data")
+max_health = 300
+walk_speed_x = 260.0
+walk_speed_y = 188.0
+sprite_frames_path = "res://assets/sprites/boss/boss.tres"
+walk_stride = 181.0
+hurtbox_rect = Rect2(-44, -217, 88, 217)
+shadow_radius = Vector2(61, 14)
+hurt_time = 0.21
+knockdown_launch_velocity = 300.0
+down_time = 0.5
+getup_time = 0.46
+getup_invuln_time = 0.55
+death_blink_time = 1.18
+hits_to_knockdown = 6
+enemy_type = "boss"
+attacks = Array[ExtResource("2_attack")]([ExtResource("3_move"), ExtResource("4_move"), ExtResource("5_move"), ExtResource("6_move")])
+attack_range = 145.0
+preferred_distance = 250.0
+aggression = 0.91
+score = 2500
+turn_delay = 0.06
+retreat_after_attack_chance = 0
+retreat_after_hit_chance = 0
+retreat_distance = 0.0
+phase_two = 0.666667
+phase_three = 0.333334
+opening_time = 1.45
+change_time = 0.62
+patterns = Array[PackedInt32Array]([PackedInt32Array(0, 1, 1), PackedInt32Array(2, 0, 1, 3), PackedInt32Array(0, 0, 2, 1, 3)])
+recovery_scale = PackedFloat32Array(1, 0.82, 0.64)
+approach_limit = 2.1

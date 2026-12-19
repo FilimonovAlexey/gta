@@ -44,6 +44,19 @@ func _ready() -> void:
 	health = durability
 	_apply_size()
 	_setup_sprite()
+	if data.prop_type == "supplies":
+		var mark := Node2D.new()
+		visual.add_child(mark)
+		mark.position = Vector2(-3, -data.body_size.y * 0.48)
+		mark.draw.connect(_draw_aid.bind(mark))
+		died.connect(mark.hide)
+
+
+func _draw_aid(mark: Node2D) -> void:
+	mark.draw_rect(Rect2(-16, -16, 32, 32), Color("#11202a"))
+	mark.draw_rect(Rect2(-14, -14, 28, 28), FightPanel.MINT)
+	mark.draw_rect(Rect2(-9, -3, 18, 6), FightPanel.INK)
+	mark.draw_rect(Rect2(-3, -9, 6, 18), FightPanel.INK)
 
 
 func get_state_name() -> String:

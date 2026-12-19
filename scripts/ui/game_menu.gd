@@ -6,6 +6,7 @@ extends CanvasLayer
 enum Page { CLOSED, TITLE, PAUSE, CONTROLS, AUDIO, LOST, FINISHED, RESTART }
 
 const POSTER: Texture2D = preload("res://assets/ui/title.png")
+const ENDING: Texture2D = preload("res://assets/ui/ending.png")
 const INK := FightPanel.INK
 const GOLD := FightPanel.GOLD
 const PAPER := FightPanel.PAPER
@@ -86,9 +87,12 @@ func _open(next: Page, initial: int = 0) -> void:
 		Page.RESTART:
 			_items = ["CANCEL", "RESTART RUN"]
 			_start.y = 371
-		Page.LOST, Page.FINISHED:
+		Page.LOST:
 			_items = ["PLAY AGAIN", "MAIN MENU"]
 			_start.y = 392
+		Page.FINISHED:
+			_items = ["PLAY AGAIN", "MAIN MENU"]
+			_start = Vector2(78, 502)
 		Page.CLOSED:
 			_items.clear()
 	_canvas.queue_redraw()
@@ -145,6 +149,9 @@ func _select(index: int) -> void:
 func _input(event: InputEvent) -> void:
 	if _leaving or event.is_echo():
 		return
+	if page == Page.FINISHED and _time < 1.65:
+		# Не переносим последние нажатия серии на кнопку нового забега.
+		return
 	if page == Page.CLOSED:
 		if event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
@@ -193,6 +200,9 @@ func _input(event: InputEvent) -> void:
 func _draw_menu() -> void:
 	if page == Page.CLOSED:
 		return
+	if page == Page.FINISHED:
+		_draw_ending()
+		return
 	if title_screen:
 		var zoom: float = 1.0 + 0.012 * (1.0 - cos(_time * 0.33))
 		_canvas.draw_texture_rect(POSTER, Rect2(Vector2(900, 310) * (1.0 - zoom), Vector2(1280, 720) * zoom), false)
@@ -215,6 +225,29 @@ func _draw_menu() -> void:
 		_stripe(Vector2(437, 649), 404, 39, Color(INK, 0.9))
 	_canvas.draw_string(LABEL, Vector2(87 if title_screen else 380, 676),
 			nav, HORIZONTAL_ALIGNMENT_LEFT if title_screen else HORIZONTAL_ALIGNMENT_CENTER, 520, 19, PAPER)
+
+
+func _draw_ending() -> void:
+	_canvas.draw_texture_rect(ENDING, Rect2(0, 0, 1280, 720), false)
+	var t: float = smoothstep(0.0, 0.7, _time)
+	_canvas.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(675, 0), Vector2(567, 720), Vector2(0, 720)]),
+			PackedColorArray([Color(INK, 0.98), Color(INK, 0.04), Color(INK, 0.2), Color(INK, 0.99)]))
+	_canvas.draw_set_transform(Vector2(-110 * (1 - t), 0))
+	_stripe(Vector2(75, 80), 235, 35, GOLD)
+	_canvas.draw_string(LABEL, Vector2(94, 105), "MIAMI    /    06:14 AM", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, INK)
+	_word("FREEDOM", Vector2(64, 235), 118, PAPER)
+	_canvas.draw_string(LABEL, Vector2(78, 299), "The sirens fade behind her.", HORIZONTAL_ALIGNMENT_LEFT, -1, 31, PAPER)
+	_canvas.draw_string(LABEL, Vector2(78, 337), "For the first time in years, she gets", HORIZONTAL_ALIGNMENT_LEFT, -1, 29, PAPER)
+	_canvas.draw_string(LABEL, Vector2(78, 373), "to choose where she goes next.", HORIZONTAL_ALIGNMENT_LEFT, -1, 29, PAPER)
+	_canvas.draw_set_transform(Vector2.ZERO)
+	if _time > 0.9:
+		_canvas.draw_string(TITLE, Vector2(77, 451), "SCORE  %06d" % Game.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 39, MINT)
+		_canvas.draw_string(LABEL, Vector2(328, 450), "LIVES  %d" % Game.lives, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, GOLD)
+	if _time > 1.65:
+		for i in _items.size():
+			_row(i)
+		_canvas.draw_string(LABEL, Vector2(81, 659), "THE END    /    MIAMI BRAWL", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, PAPER)
+	_canvas.draw_rect(Rect2(0, 0, 1280, 720), Color(INK, 1.0 - t))
 
 
 func _logo() -> void:
@@ -246,8 +279,8 @@ func _heading() -> void:
 			text = "RESTART?"
 			_canvas.draw_string(LABEL, Vector2(x, 309), "All progress in this run will be lost.",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
-		Page.LOST, Page.FINISHED:
-			text = "GAME OVER" if page == Page.LOST else "DEMO CLEAR"
+		Page.LOST:
+			text = "GAME OVER"
 			_canvas.draw_string(LABEL, Vector2(x, 303), "STAGE  %02d" % (Game.level_index + 1),
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
 			_canvas.draw_string(TITLE, Vector2(x, 351), "SCORE   %06d" % Game.score,

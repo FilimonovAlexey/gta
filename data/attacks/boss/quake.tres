@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "quake"
+damage = 21
+animation = &"quake"
+frame_durations = PackedFloat32Array(0.24, 0.77, 0.14, 0.64, 0.43)
+active_frames = PackedInt32Array(2)
+hitbox_rect = Rect2(-252, -190, 504, 315)
+knockback = 385.0
+knockdown = true
+hitstop = 0.095
+lunge_speed = 0.0
+ground_radius = Vector2(252, 105)

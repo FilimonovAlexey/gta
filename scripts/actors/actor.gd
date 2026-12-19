@@ -134,6 +134,8 @@ var _dead_on_ground: bool = false
 var _death_finished: bool = false
 ## Часы для мигания.
 var _blink_clock: float = 0.0
+## Множитель скорости по поверхности. Прыжок и отбрасывание от него не зависят.
+var terrain_speed: float = 1.0
 ## Кадр текущей атаки (-1 — атаки нет или она кончилась).
 var _attack_frame: int = -1
 ## Пришёл ли frame_changed от спрайта при последней смене кадра атаки.
@@ -335,10 +337,16 @@ func take_hit(attack: AttackData, attacker: Actor) -> HitResult:
 		HitResult.BLOCKED:
 			_block_hit(attack, attacker)
 		HitResult.ARMORED:
-			_receive_hit(attack, attacker, true)
+			_receive_hit(attack, attacker.global_position.x, true)
 		_:
-			_receive_hit(attack, attacker, false)
+			_receive_hit(attack, attacker.global_position.x, false)
 	return result
+
+
+## Нейтральная опасность не принадлежит ни одной из команд.
+func take_stage_hit(attack: AttackData, origin_x: float) -> void:
+	if can_be_hit():
+		_receive_hit(attack, origin_x, false)
 
 
 ## Толкнуть бойца вдоль улицы со скоростью speed (со знаком), px/с; толчок затухает.
@@ -459,9 +467,9 @@ func is_moving() -> bool:
 
 ## Урон прошёл. armored — броня: боец не прерывается и не разворачивается,
 ## если удар его не сбивает и не убивает.
-func _receive_hit(attack: AttackData, attacker: Actor, armored: bool) -> void:
+func _receive_hit(attack: AttackData, origin_x: float, armored: bool) -> void:
 	# Куда отбрасывает: от атакующего.
-	var push_dir: int = 1 if global_position.x >= attacker.global_position.x else -1
+	var push_dir: int = 1 if global_position.x >= origin_x else -1
 	health = maxi(health - attack.damage, 1 if immortal else 0)
 	health_changed.emit(health, stats.max_health)
 	_chain_hits = _chain_hits + 1 if _since_last_hit <= stats.hit_chain_window else 1
@@ -469,7 +477,7 @@ func _receive_hit(attack: AttackData, attacker: Actor, armored: bool) -> void:
 	freeze(attack.hitstop)
 	_start_flash(FLASH_COLOR, attack.hitstop)
 	var falls: bool = attack.knockdown or is_airborne() or _chain_hits >= stats.hits_to_knockdown
-	if armored and health > 0 and not falls:
+	if armored and health > 0 and (not falls or _resists_knockdown()):
 		return
 	# Лицом боец поворачивается к атакующему.
 	facing = -push_dir
@@ -493,6 +501,10 @@ func _block_hit(attack: AttackData, attacker: Actor) -> void:
 	_start_flash(BLOCK_FLASH_COLOR, attack.hitstop)
 	var away: int = 1 if attacker.global_position.x >= global_position.x else -1
 	attacker.apply_push(away * _get_block_pushback())
+
+
+func _resists_knockdown() -> bool:
+	return false
 
 
 func _start_flash(color: Color, duration: float) -> void:
@@ -640,7 +652,8 @@ func _check_hits() -> void:
 # --- Движение и отрисовка ----------------------------------------------------
 
 func _move_on_ground(delta: float) -> void:
-	var motion: Vector2 = velocity + Vector2(_push_speed, 0.0)
+	var pace: float = terrain_speed if reaction == Reaction.NONE and not is_airborne() else 1.0
+	var motion: Vector2 = velocity * pace + Vector2(_push_speed, 0.0)
 	_push_speed = move_toward(_push_speed, 0.0, PUSH_FRICTION * delta)
 	if motion == Vector2.ZERO:
 		return

@@ -204,9 +204,24 @@ def score(name, bpm, root, progression, mode):
     save("music", name, np.tanh(out * 0.86))
 
 
+def campaign():
+    """Двойной гудок, тревога, удар по причалу и две темы финала."""
+    t = times(1.08)
+    horn = (sin(388 * TAU * t) + 0.7 * sin(493 * TAU * t)) * env(t, 0.015, 0.32)
+    save("sfx", "horn", horn + np.roll(horn, int(SR * 0.28)))
+    alarm = sin(TAU * (614 * t + 31 * np.sin(13 * t)))
+    save("sfx", "alert", alarm * env(t, 0.05, 0.48, 0.19))
+    save("sfx", "quake", np.tanh(1.8 * sweep(t, 45, 204, 0.033) * env(t, 0.002, 0.19)
+                                + 0.82 * noise(t, 67, 1500) * env(t, 0.001, 0.24)
+                                + 0.41 * noise(t, 1500, 6720) * env(t, 0.002, 0.061)))
+    score("showdown", 138, 36, [0, -5, 0, -4, 0, -7, -4, -2], 3)
+    score("freedom", 96, 43, [3, -4, 0, -2, 3, -2, -4, 0], 0)
+
+
 if __name__ == "__main__":
     effects()
     ambience()
     score("escape", 116, 38, [0, -4, -5, -2, 0, -4, -7, -2], 1)
     score("coast", 110, 41, [0, -2, -4, -5, 3, -2, -4, -2], 0)
     score("docks", 126, 40, [0, 0, -5, -4, 0, 3, -4, -2], 2)
+    campaign()

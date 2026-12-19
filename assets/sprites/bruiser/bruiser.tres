@@ -1,0 +1,105 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/idle.png" id="1_u7kmv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/windup.png" id="2_3nmlu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/strike.png" id="3_g3h6l"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/recover.png" id="4_p8abn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/down.png" id="5_j0hbl"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/rise.png" id="6_q2q5t"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/hurt.png" id="7_a7ffb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/fall.png" id="8_bxmpb"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/stride_a.png" id="9_i3d6d"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/step_a.png" id="10_7m8x6"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/stride_b.png" id="11_yd3aq"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bruiser/poses/step_b.png" id="12_hmbj0"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_u7kmv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3nmlu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_g3h6l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_p8abn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_u7kmv")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_j0hbl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_q2q5t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_p8abn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_u7kmv")
+}],
+"loop": 0,
+"name": &"getup",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_a7ffb")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_u7kmv")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_a7ffb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_bxmpb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_j0hbl")
+}],
+"loop": 0,
+"name": &"knockdown",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_i3d6d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_7m8x6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_yd3aq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_hmbj0")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 10.0
+}]
+metadata/frame_size = Vector2(704, 464)
+metadata/pivot = Vector2(352, 456)
+metadata/display_scale = 0.5
+metadata/sprite_offset = Vector2(0, -224)

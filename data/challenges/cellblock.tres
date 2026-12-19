@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/level/challenge_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/enemies/patrol.tres" id="backup"]
+[ext_resource type="Resource" path="res://data/props/alarm.tres" id="device"]
+
+[resource]
+script = ExtResource("1")
+kind = 0
+hint = "BREAK THE ALARM"
+backup = ExtResource("backup")
+device = ExtResource("device")
+first_segment = 1
+bonus = 250
+warning = 7.0

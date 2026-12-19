@@ -34,6 +34,9 @@ signal segment_cleared(index: int)
 ## Камера встала в арене босса.
 @warning_ignore("unused_signal")
 signal boss_arena_reached
+## Командир повержен и анимация победы завершилась.
+@warning_ignore("unused_signal")
+signal campaign_cleared
 ## Последний сегмент уровня пройден (арена зачищена) — дальше следующий уровень.
 @warning_ignore("unused_signal")
 signal level_cleared

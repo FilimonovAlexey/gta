@@ -1,7 +1,8 @@
 """Нарезка листов персонажей в кадры анимаций и SpriteFrames (этап 6.1).
 
 Запуск: python3 tools/slice_sheets.py [персонаж ...] [--no-godot]
-        (без персонажей — все из art_source/animations.json). Нужны Pillow и numpy.
+        (без персонажей — все из art_source/animations.json и персонажи из готовых поз).
+        Нужны Pillow и numpy.
 
 Вход: art_source/<персонаж>/<лист>.png — 1536x1024, сетка 3x2 (кадры 1..6 слева направо, сверху вниз),
 фон — сплошной зелёный, персонаж смотрит вправо. Конфиг — art_source/animations.json.
@@ -38,6 +39,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 ART = os.path.join(ROOT, "art_source")
 CONFIG = os.path.join(ART, "animations.json")
 OUT = os.path.join(ROOT, "assets", "sprites")
+POSE_CHARACTERS = ("bruiser", "ranger", "vice")
 PREVIEW = os.path.join(ROOT, "tools", "preview")
 SHEET_COLS, SHEET_ROWS = 3, 2
 FIGURES_PER_SHEET = SHEET_COLS * SHEET_ROWS
@@ -296,14 +298,22 @@ class CharacterJob:
                 path = f"res://assets/sprites/{self.name}/poses/{pose}"
                 anim["frames"] = anim["frames"][:2] + [path] + anim["frames"][2:]
         existing = {a["name"] for a in animations}
-        for anim, poses in {
+        poses_by_name = {
             "idle": ["idle"],
             "attack": ["prepare", "windup", "strike", "recover", "idle"],
             "hurt": ["hurt"],
             "knockdown": ["hurt", "fall", "down"],
             "getup": ["down", "rise", "prepare", "idle"],
             "pickup": ["pickup"],
-        }.items():
+        }
+        if self.name == "boss":
+            poses_by_name.update({
+                "attack": ["idle", "prepare", "strike", "recover", "idle"],
+                "rush": ["idle", "crouch", "dash", "recover", "idle"],
+                "quake": ["crouch", "lift", "slam", "recover", "idle"],
+                "getup": ["down", "rise", "recover", "idle"],
+            })
+        for anim, poses in poses_by_name.items():
             if anim in existing or not all(os.path.isfile(os.path.join(self.out_dir, "poses", p + ".png")) for p in poses):
                 continue
             animations.append({
@@ -318,6 +328,28 @@ class CharacterJob:
             "display_scale": float(self.cfg["display_scale"]),
             "animations": animations,
         }
+
+
+def pose_spec(name: str) -> dict:
+    """Бойцы кампании уже разделены на кадры. Собираем их без повторной нарезки."""
+    base = f"res://assets/sprites/{name}"
+    clips = {
+        "idle": ["idle"],
+        "hurt": ["hurt"],
+        "knockdown": ["hurt", "fall", "down"],
+        "getup": ["down", "rise", "recover", "idle"],
+        "walk": ["stride_a", "step_a", "stride_b", "step_b"],
+        "attack": ["idle", "windup", "strike", "recover", "idle"],
+    }
+    return {
+        "name": name, "out": f"{base}/{name}.tres",
+        "frame_size": [704, 464], "pivot": [352, 456], "display_scale": 0.5,
+        "animations": [
+            {"name": clip, "fps": 10 if clip == "walk" else 12, "loop": clip in ("idle", "walk"),
+             "frames": [f"{base}/poses/{pose}.png" for pose in poses]}
+            for clip, poses in clips.items()
+        ],
+    }
 
 
 def run_godot(specs: list[dict]) -> bool:
@@ -349,18 +381,21 @@ def main() -> int:
     with open(CONFIG, encoding="utf-8") as f:
         config = json.load(f)
     chars = config["characters"]
-    unknown = [a for a in args if a not in chars]
+    available = [*chars, *POSE_CHARACTERS]
+    selected = args or available
+    unknown = [a for a in selected if a not in available]
     if unknown:
-        print(f"нет в {os.path.relpath(CONFIG, ROOT)}: {', '.join(unknown)}; есть: {', '.join(chars)}")
+        print(f"неизвестны {', '.join(unknown)}, доступны {', '.join(available)}")
         return 2
     os.makedirs(PREVIEW, exist_ok=True)
     # Godot не должен импортировать превью.
     open(os.path.join(PREVIEW, ".gdignore"), "a").close()
-    jobs = [CharacterJob(name, chars[name], config["defaults"]) for name in (args or list(chars))]
+    jobs = [CharacterJob(name, chars[name], config["defaults"]) for name in selected if name in chars]
     for job in jobs:
         job.run()
     errors = sum(j.errors for j in jobs)
     specs = [j.spec() for j in jobs if j.animations]
+    specs.extend(pose_spec(name) for name in selected if name in POSE_CHARACTERS)
     if specs and use_godot and not run_godot(specs):
         errors += 1
     with open(os.path.join(PREVIEW, "slice_report.txt"), "w", encoding="utf-8") as f:

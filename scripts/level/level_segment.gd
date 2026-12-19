@@ -8,7 +8,7 @@ extends Resource
 @export var lock_x: float = 1500.0
 ## Волны по порядку.
 @export var waves: Array[WaveData] = []
-## Арена босса: замок без волн, который не снимается (пока — заглушка с надписью).
+## Арена босса закрыта до победы над командиром.
 @export var is_boss_arena: bool = false
-## Надпись по центру экрана при входе в замок («FINAL WAVE», «BOSS — TODO»).
+## Надпись по центру экрана при входе в замок.
 @export var banner_text: String = ""

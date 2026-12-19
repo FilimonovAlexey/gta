@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "roundhouse"
+damage = 12
+animation = &"attack"
+frame_durations = PackedFloat32Array(0.1, 0.19, 0.1, 0.22, 0.23)
+active_frames = PackedInt32Array(2)
+hitbox_rect = Rect2(12, -142, 107, 50)
+knockback = 240.0
+knockdown = true
+hitstop = 0.095
+lunge_speed = 250.0

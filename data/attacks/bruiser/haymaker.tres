@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "haymaker"
+damage = 16
+animation = &"attack"
+frame_durations = PackedFloat32Array(0.16, 0.4, 0.12, 0.38, 0.32)
+active_frames = PackedInt32Array(2)
+hitbox_rect = Rect2(10, -177, 100, 54)
+knockback = 310.0
+knockdown = true
+hitstop = 0.095
+lunge_speed = 230.0

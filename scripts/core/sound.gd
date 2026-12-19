@@ -30,7 +30,8 @@ func _ready() -> void:
 		add_child(voice)
 		_pool.append(voice)
 	for id: String in ["hit", "kick", "smash", "land", "step", "shield", "wood", "steel",
-			"swing", "gate", "pass", "cash", "health", "move", "accept", "clear", "revive", "ko"]:
+			"swing", "gate", "pass", "cash", "health", "move", "accept", "clear", "revive", "ko",
+			"alert", "horn", "quake"]:
 		_sounds[StringName(id)] = load("res://assets/audio/sfx/%s.wav" % id) as AudioStream
 	Events.hit_landed.connect(_on_hit)
 	Events.pickup_collected.connect(_on_pickup)
@@ -39,11 +40,28 @@ func _ready() -> void:
 
 
 func enter(stage: String) -> void:
+	_music.process_mode = Node.PROCESS_MODE_INHERIT
 	for voice in _pool:
 		voice.stop()
 	_stage = stage
-	_loop(_music, "music", TRACKS.get(stage, "escape"), -12.0, music_enabled)
+	_loop(_music, "music", _track(), -12.0, music_enabled)
 	_loop(_street, "ambience", stage, -16.5, effects_enabled and stage != "title")
+
+
+func _track() -> String:
+	return "showdown" if _stage == "boss" else TRACKS.get(_stage, "escape")
+
+
+func showdown() -> void:
+	_stage = "boss"
+	_loop(_music, "music", _track(), -12.0, music_enabled)
+	effect(&"alert", -7)
+
+
+func ending() -> void:
+	_street.stop()
+	_music.process_mode = Node.PROCESS_MODE_ALWAYS
+	_loop(_music, "music", "freedom", -11.0, music_enabled)
 
 
 func _loop(player: AudioStreamPlayer, folder: String, id: String, db: float, enabled: bool) -> void:
@@ -63,7 +81,7 @@ func _loop(player: AudioStreamPlayer, folder: String, id: String, db: float, ena
 
 func toggle_music() -> void:
 	music_enabled = not music_enabled
-	_loop(_music, "music", TRACKS.get(_stage, "escape"), -12.0, music_enabled)
+	_loop(_music, "music", _track(), -12.0, music_enabled)
 
 
 func toggle_effects() -> void:
@@ -72,7 +90,7 @@ func toggle_effects() -> void:
 		for voice in _pool:
 			voice.stop()
 		_buttons.stop()
-	_loop(_street, "ambience", _stage, -16.5, effects_enabled and _stage != "title")
+	_loop(_street, "ambience", "port" if _stage == "boss" else _stage, -16.5, effects_enabled and _stage != "title")
 
 
 func effect(id: StringName, gain: float = 0.0) -> void:
@@ -92,7 +110,7 @@ func _on_hit(_attacker: Actor, target: Actor, attack: AttackData, blocked: bool)
 	if blocked:
 		effect(&"shield")
 	elif target is Breakable:
-		effect(&"wood" if (target as Breakable).data.prop_type == "crate" else &"steel")
+		effect(&"wood" if (target as Breakable).data.prop_type in ["crate", "supplies"] else &"steel")
 	elif attack.knockdown:
 		effect(&"smash", 1.0)
 	elif attack.name in ["kick", "baton"]:

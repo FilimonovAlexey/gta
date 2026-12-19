@@ -1,10 +1,7 @@
 """Генератор data/levels/<уровень>.tres для пяти уровней сюжета (этап 6.0).
 
 Запуск: python3 tools/make_levels.py — перезаписывает все пять файлов.
-Источник правды для волн, предметов и слоёв — таблицы ниже (волны сегментов 1–4 скопированы
-с прежнего ocean_drive.tres). Пути к картинкам прописаны всегда: пока файла нет, слой рисует
-плейсхолдер, а когда tools/process_backgrounds.py положит картинку в assets/backgrounds/<уровень>/,
-она подхватится без правки .tres.
+Таблицы ENCOUNTERS и PROP_SPOTS задают ход каждой главы.
 walk_top берётся из tools/floor_lines.json (линия пола main_a, пишет process_backgrounds.py) + FLOOR_MARGIN.
 """
 import json
@@ -13,7 +10,6 @@ import os
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 FLOOR_LINES = os.path.join(ROOT, "tools", "floor_lines.json")
 
-LEVEL_LENGTH = 8000.0
 ## Насколько ниже линии пола начинается полоса ходьбы, px.
 FLOOR_MARGIN = 15.0
 DEFAULT_WALK = (430.0, 680.0)
@@ -22,30 +18,75 @@ DEFAULT_WALK = (430.0, 680.0)
 SKY, FAR, MID, STREET, FRONT, NONE, SOLID, PLAIN = range(8)
 LEFT, RIGHT = 0, 1
 
-ENEMIES = {"patrol": "res://data/enemies/patrol.tres", "bike": "res://data/enemies/bike.tres", "riot": "res://data/enemies/riot.tres"}
-PROPS = {"crate": "res://data/props/crate.tres", "trash_bin": "res://data/props/trash_bin.tres",
-         "newspaper_box": "res://data/props/newspaper_box.tres"}
+# Позиции остановок и состав групп задаются для каждой улицы отдельно.
+# Элемент встречи задаёт врага, сторону, глубину, задержку выхода в секундах.
+ENEMIES = {name: f"res://data/enemies/{name}.tres"
+           for name in ("patrol", "bike", "riot", "bruiser", "ranger", "vice")}
+PROPS = {name: f"res://data/props/{name}.tres"
+         for name in ("crate", "trash_bin", "newspaper_box", "supplies")}
 
-# (lock_x, волны); волна — список (враг, сторона, глубина, задержка).
-SEGMENTS = [
-    (1500.0, [[("patrol", RIGHT, 0.3, 0.0), ("patrol", LEFT, 0.7, 0.6)],
-              [("bike", RIGHT, 0.4, 0.0), ("bike", LEFT, 0.75, 0.5)]]),
-    (2900.0, [[("patrol", RIGHT, 0.3, 0.0), ("bike", LEFT, 0.6, 0.4), ("patrol", RIGHT, 0.8, 1.0)],
-              [("riot", RIGHT, 0.5, 0.0)]]),
-    (4300.0, [[("riot", RIGHT, 0.5, 0.0), ("patrol", LEFT, 0.3, 0.3), ("patrol", LEFT, 0.8, 0.9)],
-              [("bike", RIGHT, 0.2, 0.0), ("bike", LEFT, 0.4, 0.3), ("bike", RIGHT, 0.7, 0.6), ("bike", LEFT, 0.9, 0.9)]]),
-    (5800.0, [[("patrol", RIGHT, 0.3, 0.0), ("bike", LEFT, 0.5, 0.3), ("patrol", LEFT, 0.8, 0.8), ("bike", RIGHT, 0.6, 1.2)],
-              [("riot", RIGHT, 0.4, 0.0), ("patrol", LEFT, 0.6, 0.4), ("bike", RIGHT, 0.85, 0.8), ("riot", LEFT, 0.2, 1.4)]]),
-]
-ARENA_X = LEVEL_LENGTH - 640.0
-# Арена без босса: усиленная финальная волна копов.
-FINAL_WAVES = [
-    [("patrol", RIGHT, 0.3, 0.0), ("patrol", LEFT, 0.7, 0.4), ("bike", RIGHT, 0.5, 0.8), ("riot", LEFT, 0.2, 1.2)],
-    [("riot", RIGHT, 0.4, 0.0), ("riot", LEFT, 0.7, 0.5), ("patrol", RIGHT, 0.2, 0.9), ("bike", LEFT, 0.9, 1.3),
-     ("patrol", RIGHT, 0.6, 1.8)],
-]
-PROP_SPOTS = [(900.0, 0.2), (1750.0, 0.8), (2400.0, 0.3), (3300.0, 0.15), (3900.0, 0.85), (5000.0, 0.4),
-              (6400.0, 0.7), (6900.0, 0.25)]
+
+def left(enemy: str, depth: float, delay: float = 0.0) -> tuple:
+    return enemy, LEFT, depth, delay
+
+
+def right(enemy: str, depth: float, delay: float = 0.0) -> tuple:
+    return enemy, RIGHT, depth, delay
+
+
+# Последний бой в порту задаётся отдельным ресурсом командира.
+ENCOUNTERS = {
+    "cellblock": [
+        (900, [[right("patrol", .5)]]),
+        (1980, [[right("patrol", .2), left("patrol", .75, 1.1)]]),
+        (3040, [[right("bruiser", .54)], [left("patrol", .3)]]),
+        (4070, [[left("patrol", .7), right("bruiser", .28, .75)]]),
+        (5110, [[right("patrol", .8), right("patrol", .28, .6)],
+                [left("bruiser", .5), right("patrol", .12, 1.4)]])
+    ],
+    "yard": [
+        (1240, [[left("bike", .65), right("bike", .24, .85)]]),
+        (2720, [[right("riot", .55)]]),
+        (3730, [[right("patrol", .24), left("bike", .82, .4)], [right("riot", .6)]]),
+        (4750, [[left("bruiser", .35), left("patrol", .72, .8), right("bike", .5, 1.45)]]),
+        (5880, [[right("riot", .6), left("bike", .22, 1.2)],
+                [right("bruiser", .17), left("patrol", .85, .68)]])
+    ],
+    "everglades": [
+        (1010, [[right("ranger", .34)], [left("ranger", .75)]]),
+        (2290, [[left("ranger", .18), right("bike", .87, .52)]]),
+        (3390, [[right("ranger", .15), right("ranger", .88, .65)], [left("bruiser", .55)]]),
+        (4670, [[left("riot", .68), right("ranger", .26, .52), left("patrol", .15, 1.35)]]),
+        (6120, [[left("bike", .34), right("bike", .72, .27)],
+                [left("ranger", .2), right("bruiser", .6, .86), right("ranger", .88, 1.82)]])
+    ],
+    "ocean_drive": [
+        (1090, [[left("vice", .7)], [right("bike", .31)]]),
+        (2150, [[right("bike", .19), left("vice", .7, .33), right("bike", .6, 1.7)]]),
+        (3380, [[left("vice", .85), right("vice", .14, .7)]]),
+        (4340, [[right("bruiser", .4), left("bike", .65, .26)], [left("vice", .14)]]),
+        (5460, [[right("riot", .55), right("vice", .18, .85), left("bike", .76, 1.35)]]),
+        (6820, [[left("patrol", .2), right("bruiser", .74, .85)],
+                [right("vice", .45), left("vice", .88, .42), right("bike", .12, 1.04)]])
+    ],
+    "port": [
+        (1060, [[right("bruiser", .56), left("ranger", .16, .57)]]),
+        (2290, [[left("riot", .74), right("vice", .22, .65)], [right("bike", .55)]]),
+        (3370, [[right("ranger", .19), left("bruiser", .7, .6), right("vice", .88, 1.35)]]),
+        (4340, [[right("riot", .3), left("ranger", .76, .84)],
+                [left("vice", .18), right("bruiser", .64, .65)]])
+    ],
+}
+PORT_ARENA = 5260
+# Третий параметр указывает на ящик с гарантированным лечением.
+PROP_SPOTS = {
+    "cellblock": [(554, .48), (1330, .76), (2570, .22, "supplies"), (3610, .79), (4580, .21, "supplies")],
+    "yard": [(755, .9), (1725, .18), (2270, .77, "supplies"), (3190, .27), (4170, .85), (5270, .51, "supplies")],
+    "everglades": [(570, .13), (1590, .85), (2750, .28, "supplies"), (3990, .8), (5250, .38, "supplies"), (5730, .87)],
+    "ocean_drive": [(782, .77), (1610, .23), (2640, .65, "supplies"), (3840, .16), (4820, .85), (5960, .26, "supplies"), (6390, .72)],
+    "port": [(663, .8), (1750, .24, "supplies"), (2860, .88), (3800, .29), (4770, .52, "supplies")],
+}
+
 
 # Уровни по сюжету. placeholders: (sky, far, mid, main, front) — (стиль, цвет).
 LEVELS = [
@@ -83,8 +124,13 @@ def build(level: dict, floor_lines: dict) -> str:
            ("Script", "res://scripts/level/wave_spawn.gd", "4_spawn"),
            ("Script", "res://scripts/level/background_layer_data.gd", "5_layer"),
            ("Script", "res://scripts/level/prop_placement.gd", "6_placement")]
+    segments = ENCOUNTERS[lid]
+    arena_x = PORT_ARENA if level["boss"] else segments[-1][0]
+    assert all(a[0] < b[0] for a, b in zip(segments, segments[1:]))
+    assert not level["boss"] or segments[-1][0] < arena_x
+    ext.append(("Resource", f"res://data/challenges/{lid}.tres", "7_rules"))
     ids = {}
-    for name, path in list(ENEMIES.items()) + [(p, PROPS[p]) for p in level["props"]]:
+    for name, path in list(ENEMIES.items()) + [(p, PROPS[p]) for p in (*level["props"], "supplies")]:
         ids[name] = f"{len(ext) + 1}_{name}"
         ext.append(("Resource", path, ids[name]))
     subs: list[str] = []
@@ -93,7 +139,6 @@ def build(level: dict, floor_lines: dict) -> str:
         subs.append(f'[sub_resource type="Resource" id="{rid}"]\n{body}\n')
         return f'SubResource("{rid}")'
 
-    segments = SEGMENTS + ([] if level["boss"] else [(ARENA_X, FINAL_WAVES)])
     seg_refs = []
     for si, (lock_x, waves) in enumerate(segments, 1):
         is_final = si == len(segments) and not level["boss"]
@@ -110,7 +155,7 @@ def build(level: dict, floor_lines: dict) -> str:
             body += '\nbanner_text = "FINAL WAVE"'
         seg_refs.append(sub(f"Segment_{si}", body))
     if level["boss"]:
-        seg_refs.append(sub("Segment_boss", f'script = ExtResource("2_segment")\nlock_x = {ARENA_X}\nis_boss_arena = true\nbanner_text = "END OF DEMO"'))
+        seg_refs.append(sub("Segment_boss", f'script = ExtResource("2_segment")\nlock_x = {arena_x}\nis_boss_arena = true\nbanner_text = "COMMANDER ROOK"'))
 
     layer_specs = [("Sky", 0.05, ["sky.png"], False), ("Far", 0.2, ["far.png"], False), ("Mid", 0.5, ["mid.png"], False),
                    ("Main", 1.0, level.get("main", ["main_a.png", "main_b.png", "main_c.png"]), False),
@@ -125,8 +170,9 @@ def build(level: dict, floor_lines: dict) -> str:
         layer_refs.append(sub(f"Layer_{name.lower()}", body))
 
     prop_refs = []
-    for pi, (x, depth) in enumerate(PROP_SPOTS, 1):
-        kind = level["props"][(pi - 1) % 2]
+    for pi, spot in enumerate(PROP_SPOTS[lid], 1):
+        x, depth = spot[:2]
+        kind = spot[2] if len(spot) == 3 else level["props"][(pi - 1) % 2]
         prop_refs.append(sub(f"Prop_{pi}", f'script = ExtResource("6_placement")\nprop = ExtResource("{ids[kind]}")\nx = {x}\ndepth = {depth}'))
 
     out = ['[gd_resource type="Resource" script_class="LevelData" format=3]\n']
@@ -137,7 +183,8 @@ def build(level: dict, floor_lines: dict) -> str:
 script = ExtResource("1_level")
 level_id = "{lid}"
 display_name = "{level['name']}"
-level_length = {LEVEL_LENGTH}
+level_length = {arena_x + 640}
+challenge = ExtResource("7_rules")
 walk_top = {walk_top}
 walk_bottom = {walk_bottom}
 player_start = Vector2(300, {round((walk_top + walk_bottom) / 2)})

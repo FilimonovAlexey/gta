@@ -47,9 +47,14 @@ func _ready() -> void:
 		player.set_walk_bounds(street.get_walk_bounds())
 		player.position = player.walk_bounds.get_center() if not player.walk_bounds.has_point(level_data.player_start) else level_data.player_start
 		($Hud as LevelHud).setup(level_data, player)
+		if level_data.challenge != null:
+			var challenge := StageChallenge.new()
+			challenge.name = "Challenge"
+			background.add_child(challenge)
+			challenge.setup(level_data, player, $EnemySpawner as EnemySpawner, $Hud as LevelHud)
 	_place_props()
 	Events.player_died.connect(_on_player_died.bind(player))
-	Events.boss_arena_reached.connect(_on_demo_end)
+	Events.campaign_cleared.connect(_show_result)
 
 
 func _on_player_died(player: Player) -> void:
@@ -70,14 +75,11 @@ func _after_ko(player: Player) -> void:
 		($Menu as GameMenu).finish_run(false)
 
 
-func _on_demo_end() -> void:
-	if not OS.get_cmdline_user_args().has("--autoplay"):
-		get_tree().create_timer(1.8, false).timeout.connect(_show_result)
-
-
 func _show_result() -> void:
 	($Hud as LevelHud).hide_banner()
+	Sound.ending()
 	($Menu as GameMenu).finish_run(true)
+	print("Побег завершён. Очки: ", Game.score, ", жизни: ", Game.lives)
 
 
 ## Слои параллакса и фон арены уровня data в узлы background (за бойцами) и foreground (перед ними).

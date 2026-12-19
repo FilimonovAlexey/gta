@@ -108,6 +108,8 @@ var _attack_index: int = 0
 ## Получил удар: после реакции решить, отходить ли.
 var _was_hit: bool = false
 var _shield: ColorRect
+var _entry_bounds: Rect2
+var _retreat_y: float
 
 
 func _ready() -> void:
@@ -144,6 +146,16 @@ func _exit_tree() -> void:
 func set_enter_point(point: Vector2) -> void:
 	_enter_point = point
 	_has_enter_point = true
+
+
+## В конце улицы вход остаётся за нужным краем экрана. Как только боец
+## пересечёт границу улицы, возвращаем обычные пределы движения.
+func enter_from(at: Vector2) -> void:
+	if not walk_bounds.has_point(at):
+		_entry_bounds = walk_bounds
+		set_walk_bounds(walk_bounds.expand(at))
+	position = at
+	facing = 1 if _enter_point.x > at.x else -1
 
 
 func get_time_without_attack() -> float:
@@ -202,8 +214,16 @@ func _update_behavior(delta: float) -> void:
 
 
 func _update_enter() -> void:
+	if _entry_bounds.has_area() and _entry_bounds.has_point(position):
+		_restore_bounds()
 	if _walk_to(_enter_point, 1.0) or _state_time >= ENTER_TIMEOUT:
 		_set_state(State.APPROACH)
+
+
+func _restore_bounds() -> void:
+	if _entry_bounds.has_area():
+		set_walk_bounds(_entry_bounds)
+		_entry_bounds = Rect2()
 
 
 func _update_approach(decide: bool) -> void:
@@ -292,6 +312,8 @@ func _update_retreat(decide: bool) -> void:
 func _set_state(new_state: State) -> void:
 	if new_state == state:
 		return
+	if state == State.ENTER:
+		_restore_bounds()
 	# Токен живёт только в WAIT (подход с токеном) и ATTACK.
 	var keeps_token: bool = state == State.WAIT and new_state == State.ATTACK
 	if (state == State.WAIT or state == State.ATTACK) and not keeps_token:
@@ -316,6 +338,8 @@ func _enter_state(new_state: State) -> void:
 			velocity = Vector2.ZERO
 			start_attack(data.attacks[0])
 		State.RETREAT:
+			var direction: float = 1.0 if position.y < walk_bounds.get_center().y else -1.0
+			_retreat_y = position.y + direction * data.sidestep_distance
 			_move_target = _get_retreat_point()
 
 
@@ -335,6 +359,8 @@ func _on_died() -> void:
 ## Щит: спереди держит всё, кроме guard_break; сзади лёгкие удары проходят
 ## уроном, но не прерывают (ARMORED), сбивающие — обычное попадание.
 func _get_hit_response(attack: AttackData, attacker: Actor) -> HitResult:
+	if data.armored_windup and get_attack_phase() == AttackPhase.STARTUP and not attack.knockdown:
+		return HitResult.ARMORED
 	if not data.has_shield or reaction != Reaction.NONE:
 		return HitResult.HIT
 	if is_facing_towards(attacker):
@@ -463,7 +489,8 @@ func _get_retreat_point() -> Vector2:
 		return position
 	var away: int = 1 if position.x >= _target.position.x else -1
 	var x: float = _target.position.x + away * (_wait_distance + data.retreat_distance)
-	return _clamp_to_bounds(Vector2(x, _target.position.y + _depth_offset * 2.0))
+	var y: float = _retreat_y if data.sidestep_distance > 0 else _target.position.y + _depth_offset * 2.0
+	return _clamp_to_bounds(Vector2(x, y))
 
 
 ## Идти к point (с притормаживанием у цели). Возвращает true, если уже на месте.

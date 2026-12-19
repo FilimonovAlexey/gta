@@ -7,12 +7,14 @@ extends Node
 ## (EnemySpawner.spawn с заданными стороной и глубиной). Следующая волна выходит,
 ## когда все враги текущей уже появились и живых на улице осталось
 ## не больше next_wave_threshold. Сегмент пройден — все волны вышли, живых 0.
-## Арена босса (is_boss_arena): замок с баннером, не снимается.
+## Арена босса (is_boss_arena): одиночный поединок, затем концовка.
 ## Последний сегмент без босса — арена с усиленной финальной волной: после неё «STAGE CLEAR»,
 ## Events.level_cleared и через LEVEL_CLEAR_DELAY — следующий уровень (Game.next_level()).
 ## Debug: N (Debug.kill_all_requested) — убить всех живых врагов на экране и у его краёв.
 
 enum Phase { MOVING, WAVES, BOSS, CLEARED }
+
+const COMMANDER: PackedScene = preload("res://scenes/boss/commander.tscn")
 
 ## Стрелка «GO →» гаснет, когда камера проехала столько после снятия замка, px.
 const GO_HIDE_DISTANCE: float = 300.0
@@ -31,6 +33,7 @@ const TITLE_TIME: float = 2.0
 @export var next_wave_threshold: int = 1
 
 var phase: Phase = Phase.MOVING
+var boss: Commander
 ## Индекс текущего (или следующего, если камера едет) сегмента.
 var segment_index: int = 0
 ## Индекс текущей волны сегмента.
@@ -66,7 +69,9 @@ func _physics_process(delta: float) -> void:
 	if hud != null and hud.is_go_visible():
 		if camera.global_position.x - _release_x >= GO_HIDE_DISTANCE or camera.locked:
 			hud.hide_go()
-	if phase != Phase.WAVES:
+	# Машина или груз могут одновременно обнулить здоровье героини и последнего врага.
+	# Сначала даём завершиться нокауту, чтобы не сменить уровень на последней жизни.
+	if phase != Phase.WAVES or (camera.target != null and not camera.target.is_alive()):
 		return
 	_wave_time += delta
 	_spawn_due()
@@ -75,7 +80,9 @@ func _physics_process(delta: float) -> void:
 	var alive: int = count_alive_enemies()
 	var segment: LevelSegment = level_data.segments[segment_index]
 	if wave_index + 1 < segment.waves.size():
-		if alive <= next_wave_threshold:
+		# Одиночный противник даёт познакомиться с приёмом без немедленной второй волны.
+		var threshold: int = mini(next_wave_threshold, segment.waves[wave_index].spawns.size() - 1)
+		if alive <= threshold:
 			_start_wave(wave_index + 1)
 	elif alive == 0:
 		_clear_segment()
@@ -102,16 +109,11 @@ func _on_stop_reached() -> void:
 	if segment_index >= level_data.segments.size():
 		return
 	var segment: LevelSegment = level_data.segments[segment_index]
-	if not segment.banner_text.is_empty() and hud != null:
-		if segment.is_boss_arena:
-			hud.show_banner(segment.banner_text)
-		else:
-			hud.flash_banner(segment.banner_text, TITLE_TIME)
 	if segment.is_boss_arena:
-		phase = Phase.BOSS
-		print("Арена босса (x = %d)" % segment.lock_x)
-		Events.boss_arena_reached.emit()
+		_start_boss(segment)
 		return
+	if not segment.banner_text.is_empty() and hud != null:
+		hud.flash_banner(segment.banner_text, TITLE_TIME)
 	print("Сегмент %d: замок (x = %d), волн: %d" % [segment_index + 1, segment.lock_x, segment.waves.size()])
 	Events.segment_started.emit(segment_index)
 	phase = Phase.WAVES
@@ -119,6 +121,44 @@ func _on_stop_reached() -> void:
 		_clear_segment()
 	else:
 		_start_wave(0)
+
+
+func _start_boss(segment: LevelSegment) -> void:
+	phase = Phase.BOSS
+	print("Арена босса (x = %d)" % segment.lock_x)
+	boss = COMMANDER.instantiate() as Commander
+	boss.data = level_data.challenge.boss
+	spawner.street.spawn_actor(boss, Vector2(segment.lock_x + 448, level_data.depth_to_y(0.5)))
+	boss.set_walk_bounds(camera.get_view_rect().grow(-camera.screen_margin).intersection(spawner.street.get_walk_bounds()))
+	boss.died.connect(_boss_defeated, CONNECT_ONE_SHOT)
+	if hud != null:
+		var bar := CommanderBar.new()
+		bar.boss = boss
+		bar.position = Vector2(640, 18)
+		hud.add_child(bar)
+		hud.flash_banner(segment.banner_text, TITLE_TIME, "FINAL FIGHT")
+		boss.phase_changed.connect(_announce_phase)
+	Sound.showdown()
+	Events.boss_arena_reached.emit()
+
+
+func _announce_phase(number: int) -> void:
+	hud.flash_banner("PHASE %d" % number, 0.96)
+
+
+func _boss_defeated() -> void:
+	phase = Phase.CLEARED
+	Events.segment_cleared.emit(segment_index)
+	Events.level_cleared.emit()
+	if hud != null:
+		hud.show_banner("K.O.!", "ROOK DOWN")
+	print("Командир повержен")
+	print("Уровень пройден: ", level_data.level_id)
+	get_tree().create_timer(LEVEL_CLEAR_DELAY, false).timeout.connect(_finish_campaign)
+
+
+func _finish_campaign() -> void:
+	Events.campaign_cleared.emit()
 
 
 func _start_wave(index: int) -> void:
