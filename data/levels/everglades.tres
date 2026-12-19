@@ -7,22 +7,24 @@
 [ext_resource type="Script" path="res://scripts/level/background_layer_data.gd" id="5_layer"]
 [ext_resource type="Script" path="res://scripts/level/prop_placement.gd" id="6_placement"]
 [ext_resource type="Resource" path="res://data/challenges/everglades.tres" id="7_rules"]
-[ext_resource type="Resource" path="res://data/enemies/patrol.tres" id="8_patrol"]
-[ext_resource type="Resource" path="res://data/enemies/bike.tres" id="9_bike"]
-[ext_resource type="Resource" path="res://data/enemies/riot.tres" id="10_riot"]
-[ext_resource type="Resource" path="res://data/enemies/bruiser.tres" id="11_bruiser"]
-[ext_resource type="Resource" path="res://data/enemies/ranger.tres" id="12_ranger"]
-[ext_resource type="Resource" path="res://data/enemies/vice.tres" id="13_vice"]
+[ext_resource type="Resource" path="res://data/enemies/bike.tres" id="8_bike"]
+[ext_resource type="Resource" path="res://data/enemies/riot.tres" id="9_riot"]
+[ext_resource type="Resource" path="res://data/enemies/bruiser.tres" id="10_bruiser"]
+[ext_resource type="Resource" path="res://data/enemies/ranger.tres" id="11_ranger"]
+[ext_resource type="Resource" path="res://data/enemies/hound.tres" id="12_hound"]
+[ext_resource type="Resource" path="res://data/enemies/grenadier.tres" id="13_grenadier"]
 [ext_resource type="Resource" path="res://data/props/crate.tres" id="14_crate"]
 [ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="15_trash_bin"]
 [ext_resource type="Resource" path="res://data/props/supplies.tres" id="16_supplies"]
 [ext_resource type="Resource" path="res://data/props/locker.tres" id="17_locker"]
 [ext_resource type="Resource" path="res://data/props/cooler.tres" id="18_cooler"]
+[ext_resource type="Resource" path="res://data/props/barrel.tres" id="19_barrel"]
+[ext_resource type="Resource" path="res://data/props/car.tres" id="20_car"]
 [ext_resource type="Resource" path="res://data/enemies/marsh.tres" id="duel"]
 
 [sub_resource type="Resource" id="Spawn_s1w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("11_ranger")
 side = 1
 depth = 0.34
 delay = 0.0
@@ -33,7 +35,7 @@ spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s1w1_1")])
 
 [sub_resource type="Resource" id="Spawn_s1w2_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("11_ranger")
 side = 0
 depth = 0.75
 delay = 0.0
@@ -49,14 +51,14 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s1_1"), SubResource("Wav
 
 [sub_resource type="Resource" id="Spawn_s2w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("11_ranger")
 side = 0
 depth = 0.18
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s2w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("9_bike")
+enemy = ExtResource("12_hound")
 side = 1
 depth = 0.87
 delay = 0.52
@@ -72,17 +74,17 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s2_1")])
 
 [sub_resource type="Resource" id="Spawn_s3w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("13_grenadier")
 side = 1
 depth = 0.15
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s3w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("11_ranger")
 side = 1
 depth = 0.88
-delay = 0.65
+delay = 2.2
 
 [sub_resource type="Resource" id="Wave_s3_1"]
 script = ExtResource("3_wave")
@@ -90,7 +92,7 @@ spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s3w1_1"), SubResource
 
 [sub_resource type="Resource" id="Spawn_s3w2_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("11_bruiser")
+enemy = ExtResource("10_bruiser")
 side = 0
 depth = 0.55
 delay = 0.0
@@ -106,21 +108,21 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s3_1"), SubResource("Wav
 
 [sub_resource type="Resource" id="Spawn_s4w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("10_riot")
+enemy = ExtResource("9_riot")
 side = 0
 depth = 0.68
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s4w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("11_ranger")
 side = 1
 depth = 0.26
 delay = 0.52
 
 [sub_resource type="Resource" id="Spawn_s4w1_3"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("8_patrol")
+enemy = ExtResource("13_grenadier")
 side = 0
 depth = 0.15
 delay = 1.35
@@ -136,14 +138,14 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s4_1")])
 
 [sub_resource type="Resource" id="Spawn_s5w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("9_bike")
+enemy = ExtResource("8_bike")
 side = 0
 depth = 0.34
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s5w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("9_bike")
+enemy = ExtResource("8_bike")
 side = 1
 depth = 0.72
 delay = 0.27
@@ -154,7 +156,7 @@ spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s5w1_1"), SubResource
 
 [sub_resource type="Resource" id="Spawn_s5w2_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("11_ranger")
 side = 0
 depth = 0.2
 delay = 0.0
@@ -273,6 +275,30 @@ prop = ExtResource("18_cooler")
 x = 4340
 depth = 0.32
 
+[sub_resource type="Resource" id="Prop_10"]
+script = ExtResource("6_placement")
+prop = ExtResource("19_barrel")
+x = 2360
+depth = 0.52
+
+[sub_resource type="Resource" id="Prop_11"]
+script = ExtResource("6_placement")
+prop = ExtResource("20_car")
+x = 3490
+depth = 0.05
+
+[sub_resource type="Resource" id="Prop_12"]
+script = ExtResource("6_placement")
+prop = ExtResource("19_barrel")
+x = 4540
+depth = 0.78
+
+[sub_resource type="Resource" id="Prop_13"]
+script = ExtResource("6_placement")
+prop = ExtResource("19_barrel")
+x = 4705
+depth = 0.7
+
 [resource]
 script = ExtResource("1_level")
 level_id = "everglades"
@@ -286,4 +312,4 @@ player_start = Vector2(300, 555)
 segments = Array[ExtResource("2_segment")]([SubResource("Segment_1"), SubResource("Segment_2"), SubResource("Segment_3"), SubResource("Segment_4"), SubResource("Segment_5")])
 layers = Array[ExtResource("5_layer")]([SubResource("Layer_sky"), SubResource("Layer_far"), SubResource("Layer_mid"), SubResource("Layer_main"), SubResource("Layer_props")])
 arena_texture_path = "res://assets/backgrounds/everglades/arena.png"
-props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8"), SubResource("Prop_9")])
+props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8"), SubResource("Prop_9"), SubResource("Prop_10"), SubResource("Prop_11"), SubResource("Prop_12"), SubResource("Prop_13")])

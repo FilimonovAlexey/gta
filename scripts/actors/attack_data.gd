@@ -45,6 +45,7 @@ extends Resource
 ## Для броска через плечо и полёта бутылки. Ноль оставляет параметры бойца.
 @export var launch_speed: float = 0.0
 @export var flight_time: float = 0.0
+@export var stun_time: float
 
 
 func get_frame_count() -> int:

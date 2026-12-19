@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/enemy_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/attacks/specialists/shock.tres" id="3_move"]
+
+[resource]
+script = ExtResource("1_data")
+enemy_type = "stunner"
+max_health = 58
+walk_speed_x = 206.0
+walk_speed_y = 138.0
+sprite_frames_path = "res://assets/sprites/roster/stunner.tres"
+walk_stride = 151.0
+hurtbox_rect = Rect2(-28, -178, 56, 178)
+shadow_radius = Vector2(42, 12)
+hurt_time = 0.31
+down_time = 0.68
+getup_time = 0.37
+getup_invuln_time = 0.34
+death_blink_time = 0.84
+hits_to_knockdown = 4
+attacks = Array[ExtResource("2_attack")]([ExtResource("3_move")])
+attack_range = 142.0
+preferred_distance = 203.0
+aggression = 0.62
+turn_delay = 0.19
+retreat_after_attack_chance = 0.64
+retreat_after_hit_chance = 0.38
+retreat_distance = 105.0
+score = 150
+sidestep_distance = 52.0

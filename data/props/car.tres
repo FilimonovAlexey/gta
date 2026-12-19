@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PropData" format=3]
+
+[ext_resource type="Script" path="res://scripts/props/prop_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/props/pickup_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/pickups/cash.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+max_health = 4
+prop_type = "car"
+body_size = Vector2(371, 121)
+hurtbox_height = 174.0
+hits_to_break = 4
+texture_path = "res://assets/sprites/roster/coupe.webp"
+broken_texture_path = "res://assets/sprites/roster/wreck.webp"
+drops = Array[ExtResource("2")]([ExtResource("3")])

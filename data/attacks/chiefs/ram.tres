@@ -6,7 +6,7 @@
 script = ExtResource("1_attack")
 name = "ram"
 damage = 13
-animation = &"attack"
+animation = &"finish"
 frame_durations = PackedFloat32Array(0.18, 0.3, 0.28, 0.51, 0.42)
 active_frames = PackedInt32Array(2)
 hitbox_rect = Rect2(4, -165, 124, 126)

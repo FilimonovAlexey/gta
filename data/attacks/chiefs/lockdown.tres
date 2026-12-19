@@ -6,9 +6,9 @@
 script = ExtResource("1_attack")
 name = "lockdown"
 damage = 12
-animation = &"attack"
-frame_durations = PackedFloat32Array(0.26, 0.51, 0.13, 0.47, 0.41)
-active_frames = PackedInt32Array(2)
+animation = &"finish"
+frame_durations = PackedFloat32Array(0.26, 0.18, 0.33, 0.13, 0.47, 0.41)
+active_frames = PackedInt32Array(3)
 hitbox_rect = Rect2(-158, -174, 316, 252)
 knockback = 245.0
 knockdown = true

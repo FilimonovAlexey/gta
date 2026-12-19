@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropData" format=3]
+
+[ext_resource type="Script" path="res://scripts/props/prop_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attacks/environment/current.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+max_health = 3
+prop_type = "fence"
+body_size = Vector2(241, 118)
+hurtbox_height = 174.0
+hits_to_break = 3
+texture_path = "res://assets/sprites/roster/fence.webp"
+hazard = ExtResource("2")

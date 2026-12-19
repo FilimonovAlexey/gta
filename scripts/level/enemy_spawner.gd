@@ -8,6 +8,8 @@ extends Node
 ## пока живых меньше autoplay_max_enemies.
 
 ## Улица, в World которой появляются враги.
+const SPECIALIST: PackedScene = preload("res://scenes/enemies/specialist.tscn")
+
 @export var street: Street
 ## Общая сцена врага (scenes/enemies/enemy.tscn).
 @export var enemy_scene: PackedScene
@@ -57,7 +59,8 @@ func spawn(data: EnemyData, side: int = 0, depth: float = -1.0) -> Enemy:
 	var y: float = bounds.position.y + bounds.size.y * (depth if depth >= 0.0 else randf())
 	var x: float = _offscreen_x(view, side)
 	var entry_x: float = view.position.x + entry_inset if side < 0 else view.end.x - entry_inset
-	var enemy := enemy_scene.instantiate() as Enemy
+	var scene: PackedScene = SPECIALIST if data.enemy_type in ["stunner", "marksman", "grenadier", "hound"] else enemy_scene
+	var enemy := scene.instantiate() as Enemy
 	enemy.data = data
 	enemy.set_enter_point(Vector2(entry_x, y))
 	street.spawn_actor(enemy, Vector2(x, y))

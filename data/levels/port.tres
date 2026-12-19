@@ -7,28 +7,33 @@
 [ext_resource type="Script" path="res://scripts/level/background_layer_data.gd" id="5_layer"]
 [ext_resource type="Script" path="res://scripts/level/prop_placement.gd" id="6_placement"]
 [ext_resource type="Resource" path="res://data/challenges/port.tres" id="7_rules"]
-[ext_resource type="Resource" path="res://data/enemies/patrol.tres" id="8_patrol"]
-[ext_resource type="Resource" path="res://data/enemies/bike.tres" id="9_bike"]
-[ext_resource type="Resource" path="res://data/enemies/riot.tres" id="10_riot"]
-[ext_resource type="Resource" path="res://data/enemies/bruiser.tres" id="11_bruiser"]
-[ext_resource type="Resource" path="res://data/enemies/ranger.tres" id="12_ranger"]
-[ext_resource type="Resource" path="res://data/enemies/vice.tres" id="13_vice"]
-[ext_resource type="Resource" path="res://data/props/crate.tres" id="14_crate"]
-[ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="15_trash_bin"]
-[ext_resource type="Resource" path="res://data/props/supplies.tres" id="16_supplies"]
-[ext_resource type="Resource" path="res://data/props/cooler.tres" id="17_cooler"]
-[ext_resource type="Resource" path="res://data/props/locker.tres" id="18_locker"]
+[ext_resource type="Resource" path="res://data/enemies/riot.tres" id="8_riot"]
+[ext_resource type="Resource" path="res://data/enemies/bruiser.tres" id="9_bruiser"]
+[ext_resource type="Resource" path="res://data/enemies/ranger.tres" id="10_ranger"]
+[ext_resource type="Resource" path="res://data/enemies/vice.tres" id="11_vice"]
+[ext_resource type="Resource" path="res://data/enemies/hound.tres" id="12_hound"]
+[ext_resource type="Resource" path="res://data/enemies/stunner.tres" id="13_stunner"]
+[ext_resource type="Resource" path="res://data/enemies/grenadier.tres" id="14_grenadier"]
+[ext_resource type="Resource" path="res://data/enemies/marksman.tres" id="15_marksman"]
+[ext_resource type="Resource" path="res://data/props/crate.tres" id="16_crate"]
+[ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="17_trash_bin"]
+[ext_resource type="Resource" path="res://data/props/supplies.tres" id="18_supplies"]
+[ext_resource type="Resource" path="res://data/props/cooler.tres" id="19_cooler"]
+[ext_resource type="Resource" path="res://data/props/locker.tres" id="20_locker"]
+[ext_resource type="Resource" path="res://data/props/barrel.tres" id="21_barrel"]
+[ext_resource type="Resource" path="res://data/props/car.tres" id="22_car"]
+[ext_resource type="Resource" path="res://data/props/fence.tres" id="23_fence"]
 
 [sub_resource type="Resource" id="Spawn_s1w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("11_bruiser")
+enemy = ExtResource("9_bruiser")
 side = 1
 depth = 0.56
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s1w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("10_ranger")
 side = 0
 depth = 0.16
 delay = 0.57
@@ -44,14 +49,14 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s1_1")])
 
 [sub_resource type="Resource" id="Spawn_s2w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("10_riot")
+enemy = ExtResource("8_riot")
 side = 0
 depth = 0.74
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s2w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("12_hound")
 side = 1
 depth = 0.22
 delay = 0.65
@@ -62,7 +67,7 @@ spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s2w1_1"), SubResource
 
 [sub_resource type="Resource" id="Spawn_s2w2_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("9_bike")
+enemy = ExtResource("13_stunner")
 side = 1
 depth = 0.55
 delay = 0.0
@@ -78,21 +83,21 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s2_1"), SubResource("Wav
 
 [sub_resource type="Resource" id="Spawn_s3w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("15_marksman")
 side = 1
 depth = 0.19
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s3w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("11_bruiser")
+enemy = ExtResource("9_bruiser")
 side = 0
 depth = 0.7
 delay = 0.6
 
 [sub_resource type="Resource" id="Spawn_s3w1_3"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("11_vice")
 side = 1
 depth = 0.88
 delay = 1.35
@@ -108,14 +113,14 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s3_1")])
 
 [sub_resource type="Resource" id="Spawn_s4w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("10_riot")
+enemy = ExtResource("8_riot")
 side = 1
 depth = 0.3
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s4w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("12_ranger")
+enemy = ExtResource("14_grenadier")
 side = 0
 depth = 0.76
 delay = 0.84
@@ -126,14 +131,14 @@ spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s4w1_1"), SubResource
 
 [sub_resource type="Resource" id="Spawn_s4w2_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("11_vice")
 side = 0
 depth = 0.18
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s4w2_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("11_bruiser")
+enemy = ExtResource("9_bruiser")
 side = 1
 depth = 0.64
 delay = 0.65
@@ -205,51 +210,75 @@ scatter_seed = 31676
 
 [sub_resource type="Resource" id="Prop_1"]
 script = ExtResource("6_placement")
-prop = ExtResource("14_crate")
+prop = ExtResource("16_crate")
 x = 663
 depth = 0.8
 
 [sub_resource type="Resource" id="Prop_2"]
 script = ExtResource("6_placement")
-prop = ExtResource("16_supplies")
+prop = ExtResource("18_supplies")
 x = 1750
 depth = 0.24
 
 [sub_resource type="Resource" id="Prop_3"]
 script = ExtResource("6_placement")
-prop = ExtResource("14_crate")
+prop = ExtResource("16_crate")
 x = 2860
 depth = 0.88
 
 [sub_resource type="Resource" id="Prop_4"]
 script = ExtResource("6_placement")
-prop = ExtResource("15_trash_bin")
+prop = ExtResource("17_trash_bin")
 x = 3800
 depth = 0.29
 
 [sub_resource type="Resource" id="Prop_5"]
 script = ExtResource("6_placement")
-prop = ExtResource("16_supplies")
+prop = ExtResource("18_supplies")
 x = 4770
 depth = 0.52
 
 [sub_resource type="Resource" id="Prop_6"]
 script = ExtResource("6_placement")
-prop = ExtResource("17_cooler")
+prop = ExtResource("19_cooler")
 x = 458
 depth = 0.38
 
 [sub_resource type="Resource" id="Prop_7"]
 script = ExtResource("6_placement")
-prop = ExtResource("18_locker")
+prop = ExtResource("20_locker")
 x = 2070
 depth = 0.58
 
 [sub_resource type="Resource" id="Prop_8"]
 script = ExtResource("6_placement")
-prop = ExtResource("18_locker")
+prop = ExtResource("20_locker")
 x = 4030
 depth = 0.86
+
+[sub_resource type="Resource" id="Prop_9"]
+script = ExtResource("6_placement")
+prop = ExtResource("21_barrel")
+x = 1540
+depth = 0.76
+
+[sub_resource type="Resource" id="Prop_10"]
+script = ExtResource("6_placement")
+prop = ExtResource("22_car")
+x = 2490
+depth = 0.08
+
+[sub_resource type="Resource" id="Prop_11"]
+script = ExtResource("6_placement")
+prop = ExtResource("23_fence")
+x = 3200
+depth = 0.46
+
+[sub_resource type="Resource" id="Prop_12"]
+script = ExtResource("6_placement")
+prop = ExtResource("21_barrel")
+x = 4270
+depth = 0.22
 
 [resource]
 script = ExtResource("1_level")
@@ -263,4 +292,4 @@ player_start = Vector2(300, 555)
 segments = Array[ExtResource("2_segment")]([SubResource("Segment_1"), SubResource("Segment_2"), SubResource("Segment_3"), SubResource("Segment_4"), SubResource("Segment_boss")])
 layers = Array[ExtResource("5_layer")]([SubResource("Layer_sky"), SubResource("Layer_far"), SubResource("Layer_mid"), SubResource("Layer_main"), SubResource("Layer_props")])
 arena_texture_path = "res://assets/backgrounds/port/arena.png"
-props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8")])
+props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8"), SubResource("Prop_9"), SubResource("Prop_10"), SubResource("Prop_11"), SubResource("Prop_12")])

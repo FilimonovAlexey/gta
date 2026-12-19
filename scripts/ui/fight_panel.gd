@@ -25,10 +25,18 @@ var _chain_timer := Timer.new()
 var _shield_timer := Timer.new()
 var _dodge: float = 1.0
 var _gear: String
+var _player: Player
+var _ring_timer := Timer.new()
 
 
 func setup(data: LevelData, player: Player) -> void:
 	_data = data
+	_player = player
+	player.technique_changed.connect(queue_redraw)
+	add_child(_ring_timer)
+	_ring_timer.one_shot = true
+	_ring_timer.timeout.connect(queue_redraw)
+	Events.ring_out.connect(_on_ring_out)
 	_score = Game.score
 	_maximum = player.stats.max_health
 	_health = player.health
@@ -62,7 +70,7 @@ func _on_intro_ended() -> void:
 ## Считаем только попадания по бойцам. Блок позволяет продолжить серию,
 ## но сам по себе счётчик не увеличивает.
 func _on_hit(attacker: Actor, target: Actor, attack: AttackData, blocked: bool) -> void:
-	if target is Player:
+	if target is Player and not blocked:
 		_reset_chain()
 	elif attacker is Player and target is Enemy:
 		if blocked:
@@ -140,6 +148,7 @@ func _draw() -> void:
 	if _data == null:
 		return
 	_draw_player()
+	_draw_energy()
 	if not _gear.is_empty():
 		_slant(212, 151, 158, 29, INK)
 		draw_string(TITLE, Vector2(221, 173), _gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MINT)
@@ -156,6 +165,36 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 	if not _intro:
 		_draw_stage()
+
+
+func _on_ring_out() -> void:
+	_ring_timer.start(1.1)
+	Sound.effect(&"finish", -5)
+	queue_redraw()
+
+
+func _draw_energy() -> void:
+	var pad: bool = not Input.get_connected_joypads().is_empty()
+	var percent: float = float(Game.energy) / maxf(1, _player.stats.max_energy)
+	var tint: Color = GOLD if percent >= 1.0 else MINT
+	_slant(26, 661, 246, 39, INK)
+	_slant(31, 665, 79, 31, tint)
+	draw_string(TITLE, Vector2(42, 688), "RB   NOVA" if pad else "O   NOVA", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, INK)
+	_slant(117, 673, 142, 15, Color("#493247"))
+	if percent > 0:
+		_slant(117, 673, 142 * percent, 15, tint)
+	for i in range(1, 5):
+		_slant(117 + 28.4 * i, 673, 3, 15, INK)
+	var hint := ""
+	if _player.state == Player.State.GRIP:
+		hint = "X   KNEE    /    RELEASE B   THROW" if pad else "J   KNEE    /    RELEASE U   THROW"
+	elif _player.counter_left > 0:
+		hint = "X   COUNTER!" if pad else "J   COUNTER!"
+	elif not _ring_timer.is_stopped():
+		hint = "RING OUT!"
+	if not hint.is_empty():
+		_slant(34, 626, TITLE.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 24, 33, INK)
+		draw_string(TITLE, Vector2(48, 650), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, GOLD)
 
 
 func _draw_player() -> void:

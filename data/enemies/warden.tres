@@ -9,11 +9,10 @@
 script = ExtResource("1_data")
 display_name = "WARDEN FLINT"
 accent = Color(0.98, 0.25, 0.14, 1)
-sprite_scale = 1.1
 max_health = 105
 walk_speed_x = 188.0
 walk_speed_y = 132.0
-sprite_frames_path = "res://assets/sprites/bruiser/bruiser.tres"
+sprite_frames_path = "res://assets/sprites/roster/warden.tres"
 hurtbox_rect = Rect2(-38.5, -213, 77, 213)
 shadow_radius = Vector2(57, 14)
 hurt_time = 0.26

@@ -29,6 +29,9 @@ var _shake_time: float = 0.0
 ## Спрайт предмета (null — плейсхолдер-прямоугольник).
 var _sprite: Sprite2D
 var _display: Node2D
+var _wire: Node2D
+var _cycle: float
+var _shocked: Array[Actor] = []
 
 
 func _ready() -> void:
@@ -45,6 +48,11 @@ func _ready() -> void:
 	health = durability
 	_apply_size()
 	_setup_sprite()
+	if data.prop_type == "fence":
+		_wire = Node2D.new()
+		add_child(_wire)
+		_wire.draw.connect(_draw_wire)
+		Events.duel_started.connect(_power_off)
 	if data.prop_type == "window":
 		_display = Node2D.new()
 		visual.add_child(_display)
@@ -91,7 +99,10 @@ func get_state_name() -> String:
 func take_hit(attack: AttackData, attacker: Actor) -> HitResult:
 	if not can_be_hit():
 		return HitResult.IGNORED
-	durability -= 1
+	if attack.name in ["blast", "collision"] and data.hazard != null:
+		durability = 0
+	else:
+		durability -= 1
 	if _display != null:
 		_display.queue_redraw()
 	health = maxi(durability, 0)
@@ -106,7 +117,59 @@ func take_hit(attack: AttackData, attacker: Actor) -> HitResult:
 
 func _physics_process(delta: float) -> void:
 	_shake_time = maxf(_shake_time - delta, 0.0)
+	if _wire != null and _wire.visible and is_alive():
+		_electrify(delta)
 	super._physics_process(delta)
+
+
+func _power_off(_segment: int) -> void:
+	_wire.hide()
+
+
+func _electrify(delta: float) -> void:
+	var move: AttackData = data.hazard
+	if not StreetCamera.get_visible_world_rect(get_viewport()).grow(move.ground_radius.x).has_point(global_position):
+		_cycle = 0.0
+		_shocked.clear()
+		return
+	_cycle += delta
+	if _cycle >= move.get_total_time():
+		_cycle = 0.0
+		_shocked.clear()
+	_wire.queue_redraw()
+	if _cycle < move.get_active_start() or _cycle >= move.get_active_end():
+		return
+	for node in get_tree().get_nodes_in_group("actors"):
+		var target := node as Actor
+		if target == null or target is Breakable or target in _shocked:
+			continue
+		if target.is_airborne() or not target.can_be_hit():
+			continue
+		var offset := (target.global_position - global_position).abs()
+		if offset.x <= move.ground_radius.x and offset.y <= move.ground_radius.y:
+			_shocked.append(target)
+			target.take_stage_hit(move, global_position.x)
+			Sound.effect(&"zap", -4)
+
+
+func _draw_wire() -> void:
+	var move := data.hazard
+	if _cycle >= move.get_active_end():
+		return
+	var live: bool = _cycle >= move.get_active_start()
+	var size := move.ground_radius
+	var color := Color("#54f2ff") if live else FightPanel.GOLD
+	_wire.draw_rect(Rect2(-size, size * 2), Color(color, 0.26))
+	_wire.draw_rect(Rect2(-size, size * 2), color, false, 2)
+	var k: float = minf(1, _cycle / move.get_active_start())
+	_wire.draw_line(Vector2(-size.x, -118), Vector2(lerpf(-size.x, size.x, k), -118), color, 5)
+	if live:
+		for i in 4:
+			var path := PackedVector2Array()
+			for j in 25:
+				path.append(Vector2((j - 12) * 9, -23 - i * 25 + sin(_cycle * 84 + j * 37 + i) * 12))
+			_wire.draw_polyline(path, color, 6)
+			_wire.draw_polyline(path, Color.WHITE, 2)
 
 
 func _update_visual() -> void:
@@ -121,14 +184,26 @@ func _update_visual() -> void:
 
 func _break_apart(attacker: Actor) -> void:
 	_spawn_drop()
-	if _display != null:
-		# Пустая рама остаётся на улице, стекло осыпается отдельно.
+	if _display != null or data.prop_type in ["car", "barrel", "fence"]:
 		reaction = Reaction.DEAD
 		visual.position = Vector2.ZERO
 		_flash_material.set_shader_parameter("flash_amount", 0.0)
 		hurtbox.collision_layer = 0
 		set_physics_process(false)
-		Events.glass_broken.emit(global_position - Vector2(0, 110), data.body_size.x)
+		match data.prop_type:
+			"barrel":
+				BlastZone.new().arm(self, data.hazard, position)
+			"fence":
+				_wire.hide()
+				visual.hide()
+				shadow.hide()
+				Sound.effect(&"shield")
+				queue_free()
+			"car":
+				_set_sprite_texture(load(data.broken_texture_path) as Texture2D)
+				Events.glass_broken.emit(global_position - Vector2(0, 80), data.body_size.x)
+			_:
+				Events.glass_broken.emit(global_position - Vector2(0, 110), data.body_size.x)
 		died.emit()
 		return
 	if _sprite != null and ResourceLoader.exists(data.broken_texture_path):

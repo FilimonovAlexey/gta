@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "nova"
+damage = 55
+animation = &"uppercut"
+frame_durations = PackedFloat32Array(0.22, 0.18, 0.17, 0.27)
+active_frames = PackedInt32Array(1)
+hitbox_rect = Rect2(-244, -305, 488, 415)
+knockback = 407.0
+knockdown = true
+hitstop = 0.096
+ground_radius = Vector2(244, 110)
+guard_break = true
+launch_speed = 544.0

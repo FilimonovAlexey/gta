@@ -29,6 +29,7 @@ const LEVEL_SCENE: String = "res://scenes/level/level.tscn"
 var profile := BrawlProfile.new()
 
 ## Текущие очки.
+var energy: int = 0
 var score: int = 0:
 	set(value):
 		score = value
@@ -83,6 +84,7 @@ func start_run(index: int = 0) -> void:
 	menu_closed_frame = Engine.get_physics_frames()
 	first_level = index
 	score = 0
+	energy = 0
 	lives = difficulty.lives
 	load_level(index)
 

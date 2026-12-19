@@ -6,7 +6,7 @@
 script = ExtResource("1_attack")
 name = "crescent"
 damage = 14
-animation = &"attack"
+animation = &"finish"
 frame_durations = PackedFloat32Array(0.13, 0.26, 0.14, 0.44, 0.37)
 active_frames = PackedInt32Array(2)
 hitbox_rect = Rect2(10, -170, 134, 112)

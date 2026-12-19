@@ -31,7 +31,7 @@ func _ready() -> void:
 		_pool.append(voice)
 	for id: String in ["hit", "kick", "smash", "land", "step", "shield", "wood", "steel",
 			"swing", "gate", "pass", "cash", "health", "move", "accept", "clear", "revive", "ko",
-			"alert", "horn", "quake", "glass", "finish"]:
+			"alert", "horn", "quake", "glass", "finish", "scope", "shot", "parry", "zap", "blast", "bark"]:
 		_sounds[StringName(id)] = load("res://assets/audio/sfx/%s.wav" % id) as AudioStream
 	Events.hit_landed.connect(_on_hit)
 	Events.pickup_collected.connect(_on_pickup)
@@ -109,7 +109,9 @@ func effect(id: StringName, gain: float = 0.0) -> void:
 
 func _on_hit(_attacker: Actor, target: Actor, attack: AttackData, blocked: bool) -> void:
 	if blocked:
-		effect(&"shield")
+		effect(&"parry" if target is Player else &"shield")
+	elif attack.name == "shock":
+		effect(&"zap")
 	elif target is Breakable:
 		effect(&"wood" if (target as Breakable).data.prop_type in ["crate", "supplies"] else &"steel")
 	elif attack.knockdown:

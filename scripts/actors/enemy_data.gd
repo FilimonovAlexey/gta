@@ -48,3 +48,8 @@ extends ActorStats
 @export var marsh_boots: bool = false
 ## Боковой отход по глубине после серии.
 @export var sidestep_distance: float = 0.0
+
+@export_group("Крыша")
+@export var perch_attack: AttackData
+@export var perch_height: float
+@export var perch_shots: int

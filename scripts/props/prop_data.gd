@@ -22,3 +22,4 @@ extends ActorStats
 @export var hits_to_break: int = 2
 ## Что может выпасть (одно случайное). Пусто — ничего.
 @export var drops: Array[PickupData] = []
+@export var hazard: AttackData

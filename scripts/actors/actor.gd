@@ -128,6 +128,7 @@ var _chain_hits: int = 0
 var _since_last_hit: float = INF
 ## Начальная скорость отката при HURT (со знаком), px/с.
 var _hurt_push_speed: float = 0.0
+var _hurt_duration: float
 ## DEAD: упал ли уже на землю (с этого момента идёт мигание).
 var _dead_on_ground: bool = false
 ## DEAD: отработал ли уже _on_death_finished().
@@ -496,6 +497,7 @@ func _receive_hit(attack: AttackData, origin_x: float, armored: bool) -> void:
 		_start_fall(push_speed, Reaction.KNOCKDOWN)
 	else:
 		_set_reaction(Reaction.HURT)
+		_hurt_duration = maxf(stats.hurt_time, attack.stun_time)
 		_hurt_push_speed = push_speed
 		velocity = Vector2(push_speed, 0.0)
 	if attack.launch_speed > 0.0 and reaction in [Reaction.KNOCKDOWN, Reaction.DEAD]:
@@ -546,9 +548,9 @@ func _update_timers(delta: float) -> void:
 func _update_reaction() -> void:
 	match reaction:
 		Reaction.HURT:
-			var t: float = clampf(_reaction_time / maxf(stats.hurt_time, 0.001), 0.0, 1.0)
+			var t: float = clampf(_reaction_time / maxf(_hurt_duration, 0.001), 0.0, 1.0)
 			velocity = Vector2(_hurt_push_speed * (1.0 - t), 0.0)
-			if _reaction_time >= stats.hurt_time:
+			if _reaction_time >= _hurt_duration:
 				velocity = Vector2.ZERO
 				_set_reaction(Reaction.NONE)
 		Reaction.KNOCKDOWN:
@@ -699,7 +701,7 @@ func _update_visual() -> void:
 	body.visible = not drawn_by_sprite
 	facing_mark.visible = not drawn_by_sprite
 	# Падение рисует своя анимация knockdown; без неё боец (прямоугольник или запасной кадр) поворачивается.
-	visual.rotation = 0.0 if _sprite_shown == ActorSprite.Shown.FRAMES and reaction != Reaction.NONE else _get_fall_rotation()
+	visual.rotation = 0.0 if sprite.get_own_frame_count(&"knockdown") > 1 else _get_fall_rotation()
 	# Лёжа фигура поворачивается вокруг ног; приподнимаем её, чтобы лежала на земле.
 	visual.position.y = -height - body.size.x * 0.5 * absf(sin(visual.rotation))
 	if _throw_time > 0.0:
@@ -729,7 +731,7 @@ func _update_animation() -> ActorSprite.Shown:
 		return ActorSprite.Shown.NONE
 	match reaction:
 		Reaction.HURT:
-			return show_animation_progress(&"hurt", _reaction_time / maxf(stats.hurt_time, 0.001))
+			return show_animation_progress(&"hurt", _reaction_time / maxf(_hurt_duration, 0.001))
 		Reaction.KNOCKDOWN:
 			return show_animation_frame(&"knockdown", 0 if vertical_velocity > 0.0 else 1)
 		Reaction.DOWN:

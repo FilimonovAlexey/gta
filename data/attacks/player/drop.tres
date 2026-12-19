@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "drop"
+damage = 15
+animation = &"uppercut"
+frame_durations = PackedFloat32Array(0.047, 0.12, 0.118, 0.235)
+active_frames = PackedInt32Array(1)
+hitbox_rect = Rect2(-132, -180, 264, 239)
+knockback = 215.0
+knockdown = true
+hitstop = 0.061
+ground_radius = Vector2(132, 57)
+launch_speed = 320.0

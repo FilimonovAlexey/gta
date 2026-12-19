@@ -232,7 +232,34 @@ def impact_effects():
     save("sfx", "finish", bass + .28 * sin(TAU * 95 * t) * env(t, .044, .17))
 
 
+def specialist_effects():
+    # Отдельная последовательность шума не меняет старые партии при пересборке.
+    rng = np.random.default_rng(533)
+    t = times(.38)
+    spark = np.diff(rng.standard_normal(len(t)), prepend=0) * (.1 + .9 * (sin(TAU * 29 * t) > .6))
+    save("sfx", "zap", (.3 * spark + sin(TAU * (124 * t + .25 * sin(TAU * 64 * t))))
+         * env(t, .004, .18))
+    t = times(.57)
+    pop = (.8 * rng.standard_normal(len(t)) + sweep(t, 80, 620, .008)) * env(t, .0008, .042)
+    save("sfx", "shot", pop + .41 * np.roll(pop, 3650) + .15 * np.roll(pop, 7920))
+    t = times(.46)
+    marker = sin(TAU * 1335 * t) * env(t, .004, .044)
+    save("sfx", "scope", marker + np.roll(marker, 6120))
+    t = times(.62)
+    pulse = sweep(t, 96, 253, .06) + .54 * sweep(t, 189, 496, .06)
+    bark = (np.tanh(pulse * 2.1) + .12 * rng.standard_normal(len(t))) * env(t, .012, .067)
+    save("sfx", "bark", bark + .67 * np.roll(bark, 7560))
+    t = times(.7)
+    chime = sum(sin(TAU * f * t) * env(t, .004, .22) for f in (784, 1175, 1568, 2349))
+    save("sfx", "parry", chime + rng.standard_normal(len(t)) * env(t, .002, .015))
+    t = times(.83)
+    base = np.tanh(2.9 * sweep(t, 39, 342, .027)) * env(t, .003, .21)
+    crack = rng.standard_normal(len(t)) * env(t, .002, .098)
+    save("sfx", "blast", base + .66 * crack + .45 * np.roll(crack, 4090))
+
+
 if __name__ == "__main__":
+    specialist_effects()
     impact_effects()
     effects()
     ambience()

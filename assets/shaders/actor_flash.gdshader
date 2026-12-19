@@ -5,7 +5,6 @@
 shader_type canvas_item;
 
 uniform int suit = 0;
-uniform vec4 insignia : source_color = vec4(0.0);
 
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
@@ -33,12 +32,6 @@ void fragment() {
 		}
 		float band = 1.0 - smoothstep(0.005, 0.008, abs(stripe - 0.013));
 		c.rgb = mix(c.rgb, mix(base, trim, band) * value, cloth);
-	}
-	if (insignia.a > 0.0) {
-		float lightness = dot(c.rgb, vec3(0.25, 0.6, 0.15));
-		float uniform_mask = 1.0 - smoothstep(0.12, 0.25, c.r - c.b);
-		vec3 material = mix(insignia.rgb * lightness * 1.6, vec3(1.0), smoothstep(0.67, 1.0, lightness) * 0.36);
-		c.rgb = mix(c.rgb, material, uniform_mask * 0.74);
 	}
 	c.rgb = mix(c.rgb, flash_color.rgb, flash_amount);
 	c.a *= alpha;

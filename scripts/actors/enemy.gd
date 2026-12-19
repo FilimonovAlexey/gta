@@ -110,6 +110,7 @@ var _was_hit: bool = false
 var _shield: ColorRect
 var _entry_bounds: Rect2
 var _retreat_y: float
+var _held: bool
 
 
 func _ready() -> void:
@@ -136,6 +137,46 @@ func _ready() -> void:
 		_set_state(State.ENTER)
 	else:
 		_enter_state(State.APPROACH)
+
+
+func set_held(value: bool) -> void:
+	_held = value
+	if not value:
+		return
+	stop_attack()
+	_on_hit_taken()
+	_set_reaction(Reaction.NONE)
+	velocity = Vector2.ZERO
+	_hitstop_time = 0.0
+	_push_speed = 0.0
+
+
+func can_be_hit() -> bool:
+	return not _held and super.can_be_hit()
+
+
+func _physics_process(delta: float) -> void:
+	if _held and is_alive():
+		_flash_time = 0.0
+		_update_visual()
+		return
+	super._physics_process(delta)
+
+
+func _move_on_ground(delta: float) -> void:
+	# Бросок пересекает край арены до ограничения координат улицей.
+	if _throw_time > 0.0 and not self is Commander:
+		var camera := get_viewport().get_camera_2d() as BeatCamera
+		if camera != null and camera.locked:
+			var rect: Rect2 = camera.get_view_rect()
+			var next_x: float = global_position.x + velocity.x * delta
+			if (velocity.x < 0 and next_x < rect.position.x) or (velocity.x > 0 and next_x > rect.end.x):
+				kill()
+				Events.ring_out.emit()
+				hide()
+				queue_free()
+				return
+	super._move_on_ground(delta)
 
 
 func _exit_tree() -> void:
@@ -377,12 +418,14 @@ func _get_block_pushback() -> float:
 func _get_flash() -> Color:
 	if _flash_time <= 0.0 and get_attack_phase() == AttackPhase.STARTUP:
 		if fmod(get_attack_time(), WINDUP_BLINK_PERIOD * 2.0) < WINDUP_BLINK_PERIOD:
-			return WINDUP_COLOR
+			return Color(WINDUP_COLOR, 0.28) if self is Commander or self is Specialist else WINDUP_COLOR
 	return super._get_flash()
 
 
 ## Стоит — стойка, идёт — ходьба со скоростью движения (пятясь — задом наперёд).
 func _animate_behavior() -> ActorSprite.Shown:
+	if _held:
+		return show_animation_frame(&"hurt", 0)
 	return play_walk_animation() if is_moving() else play_animation(&"idle")
 
 

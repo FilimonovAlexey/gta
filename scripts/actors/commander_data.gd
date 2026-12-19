@@ -3,7 +3,6 @@ extends EnemyData
 
 @export var display_name: String = "COMMANDER ROOK"
 @export var accent: Color = Color.TRANSPARENT
-@export var sprite_scale: float = 1.0
 @export var guard_windup: bool
 @export var vault_height: float
 @export var sidestep_time: float

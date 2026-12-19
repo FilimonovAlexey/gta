@@ -9,11 +9,10 @@
 script = ExtResource("1_data")
 display_name = "MARSH JACK"
 accent = Color(0.63, 0.97, 0.14, 1)
-sprite_scale = 1.1
 max_health = 142
 walk_speed_x = 232.0
 walk_speed_y = 179.0
-sprite_frames_path = "res://assets/sprites/ranger/ranger.tres"
+sprite_frames_path = "res://assets/sprites/roster/marsh.tres"
 hurtbox_rect = Rect2(-35, -207, 70, 207)
 shadow_radius = Vector2(57, 14)
 hurt_time = 0.26

@@ -10,11 +10,10 @@
 script = ExtResource("1_data")
 display_name = "CAPTAIN BOLT"
 accent = Color(0.17, 0.81, 1.0, 1)
-sprite_scale = 1.1
 max_health = 122
 walk_speed_x = 222.0
 walk_speed_y = 175.0
-sprite_frames_path = "res://assets/sprites/riot/riot.tres"
+sprite_frames_path = "res://assets/sprites/roster/bolt.tres"
 hurtbox_rect = Rect2(-56, -212, 112, 212)
 shadow_radius = Vector2(57, 14)
 hurt_time = 0.26

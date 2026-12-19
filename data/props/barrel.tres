@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PropData" format=3]
+
+[ext_resource type="Script" path="res://scripts/props/prop_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/attacks/environment/blast.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+max_health = 2
+prop_type = "barrel"
+body_size = Vector2(79, 121)
+hurtbox_height = 174.0
+hits_to_break = 2
+texture_path = "res://assets/sprites/roster/barrel.webp"
+hazard = ExtResource("2")

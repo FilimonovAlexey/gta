@@ -37,7 +37,7 @@ func setup(data: LevelData, player: Player) -> void:
 		flash_banner(data.display_name, LevelDirector.TITLE_TIME, "STAGE  %02d" % (Game.level_index + 1))
 	if Game.level_index == 0 and not OS.get_cmdline_user_args().has("--autoplay"):
 		_tips = Node2D.new()
-		_tips.position = Vector2(640, 667)
+		_tips.position = Vector2(750, 678)
 		_tips.draw.connect(_draw_tips)
 		add_child(_tips)
 		set_process_unhandled_input(true)
@@ -144,12 +144,12 @@ func _draw_go() -> void:
 func _draw_tips() -> void:
 	var pad: bool = not Input.get_connected_joypads().is_empty()
 	var actions: Array[String] = ["STICK" if pad else "WASD", "X" if pad else "J", "A" if pad else "K",
-			"Y" if pad else "L", "B" if pad else "U"]
-	var verbs: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "DODGE", "THROW / LUNGE"]
-	_tips.draw_colored_polygon(PackedVector2Array([Vector2(-368, -21), Vector2(382, -21),
-			Vector2(368, 21), Vector2(-382, 21)]), Color(INK, 0.93))
+			"Y" if pad else "L", "B" if pad else "U", "LB" if pad else "I"]
+	var verbs: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "DODGE", "THROW / LUNGE", "PARRY"]
+	_tips.draw_colored_polygon(PackedVector2Array([Vector2(-430, -21), Vector2(444, -21),
+			Vector2(430, 21), Vector2(-444, 21)]), Color(INK, 0.93))
 	for i in actions.size():
-		var x: float = [-354.0, -215.0, -26.0, 79.0, 188.0][i]
+		var x: float = [-416.0, -277.0, -88.0, 17.0, 126.0, 310.0][i]
 		var width: float = 60.0 if i == 0 else 28.0
 		_tips.draw_rect(Rect2(x, -13, width, 26), GOLD)
 		_tips.draw_string(FightPanel.LABEL, Vector2(x, 7), actions[i], HORIZONTAL_ALIGNMENT_CENTER, width, 19, INK)
@@ -162,6 +162,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event.is_action_pressed("move_right") or event.is_action_pressed("move_down")
 			or event.is_action_pressed("move_left") or event.is_action_pressed("move_up")
 			or event.is_action_pressed("attack") or event.is_action_pressed("power")
+			or event.is_action_pressed("parry") or event.is_action_pressed("super_move")
 			or event.is_action_pressed("jump") or event.is_action_pressed("special")):
 		return
 	set_process_unhandled_input(false)

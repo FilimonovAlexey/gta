@@ -25,6 +25,7 @@ extends Actor
 
 signal dodge_changed(fraction: float)
 signal weapon_changed(item: PickupData, uses: int)
+signal technique_changed
 
 const DRIVE: AttackData = preload("res://data/attacks/player/drive.tres")
 const SWEEP: AttackData = preload("res://data/attacks/player/sweep.tres")
@@ -35,7 +36,13 @@ const CLUB: AttackData = preload("res://data/attacks/player/club.tres")
 const TOSS: AttackData = preload("res://data/attacks/player/toss.tres")
 const BOTTLE: AttackData = preload("res://data/attacks/player/bottle.tres")
 
-enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY, DODGE }
+const RIPOSTE: AttackData = preload("res://data/attacks/player/riposte.tres")
+const KNEE: AttackData = preload("res://data/attacks/player/knee.tres")
+const RISING: AttackData = preload("res://data/attacks/player/rising.tres")
+const DROP: AttackData = preload("res://data/attacks/player/drop.tres")
+const NOVA: AttackData = preload("res://data/attacks/player/nova.tres")
+
+enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY, DODGE, PARRY, GRIP, DIVE }
 
 ## Прыжок: сколько секунд от отталкивания показывается кадр 0 анимации jump.
 const JUMP_TAKEOFF_TIME: float = 0.1
@@ -102,6 +109,10 @@ var _dodge_start: Vector2
 var _dodge_motion: Vector2
 ## Был ли уже удар в текущем прыжке.
 var _air_attack_used: bool = false
+var _parry_pressed: bool
+var _nova_pressed: bool
+var _held: Enemy
+var counter_left: float
 ## Сколько ещё ждать возможности отпраздновать снятый замок, с (0 — не ждём).
 var _victory_wait: float = 0.0
 
@@ -134,6 +145,11 @@ func get_state_name() -> String:
 
 
 func _read_controls(delta: float) -> void:
+	if counter_left > 0:
+		counter_left = maxf(0, counter_left - delta)
+		if counter_left == 0:
+			technique_changed.emit()
+			queue_redraw()
 	if _dodge_left > 0.0:
 		_dodge_left = maxf(0, _dodge_left - delta)
 		dodge_changed.emit(1.0 - _dodge_left / stats.dodge_cooldown)
@@ -151,7 +167,10 @@ func _read_controls(delta: float) -> void:
 				# За время хитстопа игрок может уже отпустить стик или клавишу.
 				_dodge_direction = _input_move.normalized()
 			attack_pressed = Input.is_action_just_pressed("attack")
-			power_pressed = Input.is_action_just_pressed("power") and not is_airborne()
+			power_pressed = Input.is_action_just_pressed("power")
+			if reaction == Reaction.NONE and state in [State.IDLE, State.WALK]:
+				_parry_pressed = _parry_pressed or Input.is_action_just_pressed("parry")
+				_nova_pressed = _nova_pressed or Input.is_action_just_pressed("super_move")
 	if attack_pressed or power_pressed:
 		_power = power_pressed
 		_attack_buffer = stats.attack_buffer_time
@@ -172,6 +191,12 @@ func _update_behavior(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_set_state(State.VICTORY)
 	match state:
+		State.PARRY:
+			queue_redraw()
+			if _state_time >= stats.parry_window + stats.parry_recovery:
+				_set_state(State.IDLE)
+		State.GRIP:
+			_update_grip()
 		State.DODGE:
 			_move_dodge(delta)
 		State.VICTORY:
@@ -183,7 +208,20 @@ func _update_behavior(delta: float) -> void:
 			_combo_idle_time += delta
 			if _combo_idle_time > stats.combo_reset_time:
 				_next_combo_index = 0
-			if _jump_pressed:
+			if _nova_pressed and Game.energy >= stats.max_energy:
+				Game.energy = 0
+				_special_attack(NOVA)
+			elif counter_left > 0 and not _power and _consume_attack_press():
+				_special_attack(RIPOSTE)
+			elif _parry_pressed:
+				if _input_move.x != 0:
+					facing = int(signf(_input_move.x))
+				velocity = Vector2.ZERO
+				_attack_buffer = 0.0
+				_next_combo_index = 0
+				_set_state(State.PARRY)
+				Sound.effect(&"swing", -5)
+			elif _jump_pressed:
 				# Скорость, набранная в этот кадр, остаётся на весь прыжок.
 				_walk_from_input()
 				start_jump()
@@ -201,10 +239,18 @@ func _update_behavior(delta: float) -> void:
 			# В воздухе управления нет: velocity не меняется до приземления.
 			if not _air_attack_used and jump_attack != null and _consume_attack_press():
 				_air_attack_used = true
-				start_attack(jump_attack)
+				start_attack(RISING if _power else jump_attack)
 				_set_state(State.JUMP_ATTACK)
 		State.JUMP_ATTACK:
-			if get_attack_phase() == AttackPhase.FINISHED:
+			if current_attack == RISING and attack_connected and get_attack_phase() >= AttackPhase.RECOVERY and _consume_attack_press():
+				if _power:
+					stop_attack()
+					velocity = Vector2.ZERO
+					vertical_velocity = -stats.jump_velocity
+					_set_state(State.DIVE)
+				else:
+					start_attack(jump_attack)
+			elif get_attack_phase() == AttackPhase.FINISHED:
 				stop_attack()
 				_set_state(State.JUMP)
 		State.LAND:
@@ -218,9 +264,74 @@ func _update_behavior(delta: float) -> void:
 			if _state_time >= stats.pickup_time:
 				_set_state(State.IDLE)
 	_jump_pressed = false
+	_parry_pressed = false
+	_nova_pressed = false
+
+
+func _special_attack(move: AttackData) -> void:
+	counter_left = 0
+	_attack_buffer = 0
+	_next_combo_index = 0
+	_combo_index = combo.size() - 1
+	_step_speed = 0
+	_combo_target = null
+	velocity = Vector2.ZERO
+	start_attack(move)
+	_set_state(State.ATTACK)
+	technique_changed.emit()
+	queue_redraw()
+
+
+func _get_hit_response(attack: AttackData, attacker: Actor) -> HitResult:
+	if state == State.PARRY and _state_time < stats.parry_window and attack.ground_radius == Vector2.ZERO and is_facing_towards(attacker):
+		return HitResult.BLOCKED
+	return HitResult.HIT
+
+
+func _block_hit(attack: AttackData, attacker: Actor) -> void:
+	super._block_hit(attack, attacker)
+	attacker.freeze(stats.counter_window + attack.hitstop)
+	counter_left = stats.counter_window + attack.hitstop
+	_set_state(State.IDLE)
+	_charge(stats.parry_energy)
+
+
+func _charge(amount: int) -> void:
+	var before: int = Game.energy
+	Game.energy = mini(stats.max_energy, before + amount)
+	if before < stats.max_energy and Game.energy == stats.max_energy:
+		Sound.effect(&"revive", -7)
+	technique_changed.emit()
+
+
+func _release_grip() -> void:
+	if is_instance_valid(_held):
+		_held.set_held(false)
+	_held = null
+	technique_changed.emit()
+
+
+func _update_grip() -> void:
+	if not is_instance_valid(_held) or not _held.is_alive():
+		_set_state(State.IDLE)
+		_release_grip()
+		return
+	if absf(_input_move.x) > 0.3:
+		facing = int(signf(_input_move.x))
+	_held.facing = -facing
+	_held.position = _held._clamp_to_bounds(position + Vector2(stats.grip_spacing * facing, 0))
+	if _state_time >= stats.grip_duration:
+		_set_state(State.IDLE)
+		_release_grip()
+	elif not _power and _consume_attack_press():
+		_special_attack(KNEE)
+	elif not Input.is_action_pressed("power"):
+		_special_attack(THROW)
 
 
 func can_be_hit() -> bool:
+	if current_attack == NOVA and get_attack_phase() in [AttackPhase.STARTUP, AttackPhase.ACTIVE]:
+		return false
 	if reaction == Reaction.HURT and _reaction_time < stats.hit_protection:
 		return false
 	if state == State.DODGE and _state_time < stats.dodge_protection:
@@ -272,7 +383,15 @@ func _move_dodge(delta: float) -> void:
 
 
 func _draw() -> void:
-	if current_attack in [SWEEP, BREAKER, DRIVE, THROW] and get_attack_phase() == AttackPhase.ACTIVE:
+	if current_attack in [NOVA, DROP]:
+		_draw_wave(current_attack)
+		return
+	if (state == State.PARRY and _state_time < stats.parry_window) or counter_left > 0:
+		draw_set_transform(Vector2(22 * facing, -110), 0, Vector2(facing, 1))
+		draw_arc(Vector2.ZERO, 79, -1.25, 1.25, 24, FightPanel.MINT, 6, true)
+		draw_arc(Vector2.ZERO, 90, -1.0, 1.0, 24, FightPanel.GOLD if counter_left > 0 else Color.WHITE, 3, true)
+		draw_set_transform(Vector2.ZERO)
+	if current_attack in [SWEEP, BREAKER, DRIVE, THROW, KNEE, RIPOSTE] and get_attack_phase() == AttackPhase.ACTIVE:
 		_draw_arc()
 		return
 	if state != State.DODGE or not sprite.visible:
@@ -287,6 +406,24 @@ func _draw() -> void:
 	for i in 4:
 		var at := Vector2((i % 2) * 27 - 14, -17 - i * 23)
 		draw_line(at + trail * (0.51 + i * 0.14), at, Color(0.4, 1.0, 0.96, fade), 4, true)
+
+
+func _draw_wave(move: AttackData) -> void:
+	var t: float = get_attack_time() / move.get_active_start()
+	var age: float = clampf((get_attack_time() - move.get_active_start()) / (move.get_total_time() - move.get_active_start()), 0, 1)
+	var r: float = 124 * (1.15 - t) if t < 1 else move.ground_radius.x * (0.46 + 0.76 * ease(age, 0.31))
+	draw_set_transform(Vector2(0, -8), 0, Vector2(1, move.ground_radius.y / move.ground_radius.x))
+	if move == DROP:
+		draw_circle(Vector2.ZERO, r, Color(FightPanel.GOLD, 1.0 - age), false, 9, true)
+		return
+	for i in 4:
+		draw_arc(Vector2.ZERO, r + i * 10, t + i * 1.6, t + i * 1.6 + 4.7, 52,
+				Color(FightPanel.MINT if i % 2 == 0 else FightPanel.GOLD, 1.0 - age), 11 - i * 2, true)
+	draw_set_transform(Vector2.ZERO)
+	for i in 18:
+		var direction := Vector2.from_angle(i * TAU / 18.0) * Vector2(1, 0.58)
+		draw_line(Vector2(0, -89) + direction * r * 0.69, Vector2(0, -89) + direction * r,
+				Color(FightPanel.GOLD, 1.0 - age), 4, true)
 
 
 func _draw_arc() -> void:
@@ -304,8 +441,10 @@ func _draw_arc() -> void:
 
 
 func _update_ground_attack() -> void:
-	if current_attack in [SWEEP, BREAKER, DRIVE, THROW]:
+	if current_attack in [SWEEP, BREAKER, DRIVE, THROW, KNEE, RIPOSTE, NOVA, DROP]:
 		queue_redraw()
+		if current_attack == NOVA and get_attack_phase() == AttackPhase.ACTIVE and get_attack_time() - NOVA.get_active_start() < get_physics_process_delta_time():
+			Sound.effect(&"quake")
 	var phase: AttackPhase = get_attack_phase()
 	velocity = Vector2.ZERO
 	if phase == AttackPhase.STARTUP:
@@ -373,7 +512,11 @@ func _has_grab_target() -> bool:
 
 func _attack_targets() -> Array[Actor]:
 	var result: Array[Actor] = []
-	if current_attack == TOSS or (current_attack == THROW and attack_connected):
+	if current_attack in [THROW, KNEE] and is_instance_valid(_held):
+		result.append(_held)
+		_release_grip()
+		return result
+	if current_attack in [TOSS, KNEE] or (current_attack == THROW and attack_connected):
 		return result
 	var hits := super._attack_targets()
 	if current_attack != THROW:
@@ -384,13 +527,23 @@ func _attack_targets() -> Array[Actor]:
 			continue
 		if nearest == null or absf(foe.position.x - position.x) < absf(nearest.position.x - position.x):
 			nearest = foe
-	if nearest != null:
+	if nearest != null and Input.is_action_pressed("power") and not _autoplay:
+		stop_attack()
+		_held = nearest as Enemy
+		_held.set_held(true)
+		_set_state(State.GRIP)
+		technique_changed.emit()
+	elif nearest != null:
 		result.append(nearest)
 	return result
 
 
 func _remember_target(attacker: Actor, target: Actor, move: AttackData, _blocked: bool) -> void:
-	if attacker != self or move != current_attack:
+	if attacker != self:
+		return
+	if not _blocked and target is Enemy and move != NOVA:
+		_charge(stats.hit_energy)
+	if move != current_attack:
 		return
 	if move == THROW and target.is_airborne():
 		FlyingStrike.new().launch(self, COLLISION, target)
@@ -467,6 +620,12 @@ func _find_pickup_in_reach() -> Pickup:
 
 func _animate_behavior() -> ActorSprite.Shown:
 	match state:
+		State.GRIP:
+			return show_animation_frame(&"jab", 1)
+		State.DIVE:
+			return show_animation_frame(&"jump", 2)
+		State.PARRY:
+			return show_animation_frame(&"cross", 0)
 		State.DODGE:
 			return show_animation_frame(&"pickup", 0)
 		State.WALK:
@@ -537,6 +696,10 @@ func _consume_attack_press() -> bool:
 
 func _on_landed() -> void:
 	velocity = Vector2.ZERO
+	if state == State.DIVE:
+		_special_attack(DROP)
+		Sound.effect(&"smash", -4)
+		return
 	if state == State.JUMP_ATTACK:
 		stop_attack()
 	if state == State.JUMP or state == State.JUMP_ATTACK:
@@ -545,6 +708,10 @@ func _on_landed() -> void:
 
 func _on_hit_taken() -> void:
 	_set_state(State.IDLE)
+	_parry_pressed = false
+	_nova_pressed = false
+	counter_left = 0
+	_release_grip()
 	_combo_target = null
 	_dodge_pressed = false
 	_jump_pressed = false
@@ -606,7 +773,7 @@ func _walk_from_input() -> void:
 func _set_state(new_state: State) -> void:
 	if new_state == state:
 		return
-	if state in [State.ATTACK, State.DODGE]:
+	if state in [State.ATTACK, State.DODGE, State.PARRY]:
 		queue_redraw()
 	state = new_state
 	_state_time = 0.0
@@ -619,6 +786,15 @@ func _read_bot_input(delta: float) -> bool:
 	_bot_time += delta
 	_bot_jump_timer -= delta
 	_bot_attack_timer -= delta
+	for node in get_tree().get_nodes_in_group("blast_zones"):
+		var blast := node as BlastZone
+		if blast.threatens(global_position):
+			_input_move = Vector2.DOWN if position.y < walk_bounds.get_center().y else Vector2.UP
+			if _dodge_left <= 0 and state in [State.IDLE, State.WALK, State.ATTACK]:
+				_dodge_pressed = true
+				_dodge_direction = _input_move
+			_attack_buffer = 0
+			return false
 	var target: Actor = _find_bot_target()
 	if target == null:
 		var pickup: Pickup = _find_bot_pickup()
@@ -630,6 +806,10 @@ func _read_bot_input(delta: float) -> bool:
 	if state == State.JUMP:
 		return height >= BOT_AIR_ATTACK_HEIGHT
 	var offset: Vector2 = target.global_position - global_position
+	if target is Enemy and target.can_be_hit() and Game.energy >= stats.max_energy and state in [State.IDLE, State.WALK]:
+		if (offset / NOVA.ground_radius).length_squared() < 0.7 and not target.is_airborne():
+			_nova_pressed = true
+			return false
 	var side: float = 1.0 if offset.x >= 0.0 else -1.0
 	var in_range: bool = absf(offset.x) <= BOT_ATTACK_RANGE_X and absf(offset.y) <= BOT_DEPTH_TOLERANCE
 	if not in_range:
@@ -687,6 +867,8 @@ func _find_bot_target() -> Actor:
 	for node in get_tree().get_nodes_in_group("actors"):
 		var actor := node as Actor
 		if actor == null or actor == self or actor.team == team:
+			continue
+		if actor is Specialist and (actor as Specialist).data.perch_height > 0 and actor.is_airborne():
 			continue
 		if not actor.is_alive() or not actor.visible or not view.has_point(actor.global_position):
 			continue

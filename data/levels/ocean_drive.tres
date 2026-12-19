@@ -11,18 +11,21 @@
 [ext_resource type="Resource" path="res://data/enemies/bike.tres" id="9_bike"]
 [ext_resource type="Resource" path="res://data/enemies/riot.tres" id="10_riot"]
 [ext_resource type="Resource" path="res://data/enemies/bruiser.tres" id="11_bruiser"]
-[ext_resource type="Resource" path="res://data/enemies/ranger.tres" id="12_ranger"]
-[ext_resource type="Resource" path="res://data/enemies/vice.tres" id="13_vice"]
-[ext_resource type="Resource" path="res://data/props/newspaper_box.tres" id="14_newspaper_box"]
-[ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="15_trash_bin"]
-[ext_resource type="Resource" path="res://data/props/supplies.tres" id="16_supplies"]
-[ext_resource type="Resource" path="res://data/props/window.tres" id="17_window"]
-[ext_resource type="Resource" path="res://data/props/locker.tres" id="18_locker"]
+[ext_resource type="Resource" path="res://data/enemies/vice.tres" id="12_vice"]
+[ext_resource type="Resource" path="res://data/enemies/stunner.tres" id="13_stunner"]
+[ext_resource type="Resource" path="res://data/enemies/marksman.tres" id="14_marksman"]
+[ext_resource type="Resource" path="res://data/props/newspaper_box.tres" id="15_newspaper_box"]
+[ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="16_trash_bin"]
+[ext_resource type="Resource" path="res://data/props/supplies.tres" id="17_supplies"]
+[ext_resource type="Resource" path="res://data/props/window.tres" id="18_window"]
+[ext_resource type="Resource" path="res://data/props/locker.tres" id="19_locker"]
+[ext_resource type="Resource" path="res://data/props/car.tres" id="20_car"]
+[ext_resource type="Resource" path="res://data/props/barrel.tres" id="21_barrel"]
 [ext_resource type="Resource" path="res://data/enemies/vega.tres" id="duel"]
 
 [sub_resource type="Resource" id="Spawn_s1w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("12_vice")
 side = 0
 depth = 0.7
 delay = 0.0
@@ -56,7 +59,7 @@ delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s2w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("12_vice")
 side = 0
 depth = 0.7
 delay = 0.33
@@ -79,17 +82,17 @@ waves = Array[ExtResource("3_wave")]([SubResource("Wave_s2_1")])
 
 [sub_resource type="Resource" id="Spawn_s3w1_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
-side = 0
-depth = 0.85
+enemy = ExtResource("14_marksman")
+side = 1
+depth = 0.14
 delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s3w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
-side = 1
-depth = 0.14
-delay = 0.7
+enemy = ExtResource("12_vice")
+side = 0
+depth = 0.85
+delay = 1.85
 
 [sub_resource type="Resource" id="Wave_s3_1"]
 script = ExtResource("3_wave")
@@ -109,7 +112,7 @@ delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s4w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("9_bike")
+enemy = ExtResource("13_stunner")
 side = 0
 depth = 0.65
 delay = 0.26
@@ -120,7 +123,7 @@ spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s4w1_1"), SubResource
 
 [sub_resource type="Resource" id="Spawn_s4w2_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("12_vice")
 side = 0
 depth = 0.14
 delay = 0.0
@@ -143,14 +146,14 @@ delay = 0.0
 
 [sub_resource type="Resource" id="Spawn_s5w1_2"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("12_vice")
 side = 1
 depth = 0.18
 delay = 0.85
 
 [sub_resource type="Resource" id="Spawn_s5w1_3"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("9_bike")
+enemy = ExtResource("14_marksman")
 side = 0
 depth = 0.76
 delay = 1.35
@@ -184,7 +187,7 @@ spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s6w1_1"), SubResource
 
 [sub_resource type="Resource" id="Spawn_s6w2_1"]
 script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
+enemy = ExtResource("12_vice")
 side = 1
 depth = 0.45
 delay = 0.0
@@ -251,75 +254,93 @@ scatter_seed = 87109
 
 [sub_resource type="Resource" id="Prop_1"]
 script = ExtResource("6_placement")
-prop = ExtResource("14_newspaper_box")
+prop = ExtResource("15_newspaper_box")
 x = 782
 depth = 0.77
 
 [sub_resource type="Resource" id="Prop_2"]
 script = ExtResource("6_placement")
-prop = ExtResource("15_trash_bin")
+prop = ExtResource("16_trash_bin")
 x = 1610
 depth = 0.23
 
 [sub_resource type="Resource" id="Prop_3"]
 script = ExtResource("6_placement")
-prop = ExtResource("16_supplies")
+prop = ExtResource("17_supplies")
 x = 2640
 depth = 0.65
 
 [sub_resource type="Resource" id="Prop_4"]
 script = ExtResource("6_placement")
-prop = ExtResource("15_trash_bin")
+prop = ExtResource("16_trash_bin")
 x = 3840
 depth = 0.16
 
 [sub_resource type="Resource" id="Prop_5"]
 script = ExtResource("6_placement")
-prop = ExtResource("14_newspaper_box")
+prop = ExtResource("15_newspaper_box")
 x = 4820
 depth = 0.85
 
 [sub_resource type="Resource" id="Prop_6"]
 script = ExtResource("6_placement")
-prop = ExtResource("16_supplies")
+prop = ExtResource("17_supplies")
 x = 5960
 depth = 0.26
 
 [sub_resource type="Resource" id="Prop_7"]
 script = ExtResource("6_placement")
-prop = ExtResource("14_newspaper_box")
+prop = ExtResource("15_newspaper_box")
 x = 6390
 depth = 0.72
 
 [sub_resource type="Resource" id="Prop_8"]
 script = ExtResource("6_placement")
-prop = ExtResource("17_window")
+prop = ExtResource("18_window")
 x = 520
 depth = 0.04
 
 [sub_resource type="Resource" id="Prop_9"]
 script = ExtResource("6_placement")
-prop = ExtResource("18_locker")
+prop = ExtResource("19_locker")
 x = 2040
 depth = 0.55
 
 [sub_resource type="Resource" id="Prop_10"]
 script = ExtResource("6_placement")
-prop = ExtResource("17_window")
+prop = ExtResource("18_window")
 x = 3030
 depth = 0.04
 
 [sub_resource type="Resource" id="Prop_11"]
 script = ExtResource("6_placement")
-prop = ExtResource("17_window")
+prop = ExtResource("18_window")
 x = 4630
 depth = 0.04
 
 [sub_resource type="Resource" id="Prop_12"]
 script = ExtResource("6_placement")
-prop = ExtResource("18_locker")
+prop = ExtResource("19_locker")
 x = 5720
 depth = 0.78
+
+[sub_resource type="Resource" id="Prop_13"]
+script = ExtResource("6_placement")
+prop = ExtResource("20_car")
+x = 2210
+depth = 0.08
+
+[sub_resource type="Resource" id="Prop_14"]
+script = ExtResource("6_placement")
+prop = ExtResource("21_barrel")
+x = 4050
+depth = 0.62
+
+[sub_resource type="Resource" id="Prop_15"]
+script = ExtResource("6_placement")
+prop = ExtResource("20_car")
+x = 5230
+depth = 0.07
 
 [resource]
 script = ExtResource("1_level")
@@ -334,4 +355,4 @@ player_start = Vector2(300, 555)
 segments = Array[ExtResource("2_segment")]([SubResource("Segment_1"), SubResource("Segment_2"), SubResource("Segment_3"), SubResource("Segment_4"), SubResource("Segment_5"), SubResource("Segment_6")])
 layers = Array[ExtResource("5_layer")]([SubResource("Layer_sky"), SubResource("Layer_far"), SubResource("Layer_mid"), SubResource("Layer_main"), SubResource("Layer_props")])
 arena_texture_path = "res://assets/backgrounds/ocean_drive/arena.png"
-props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8"), SubResource("Prop_9"), SubResource("Prop_10"), SubResource("Prop_11"), SubResource("Prop_12")])
+props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8"), SubResource("Prop_9"), SubResource("Prop_10"), SubResource("Prop_11"), SubResource("Prop_12"), SubResource("Prop_13"), SubResource("Prop_14"), SubResource("Prop_15")])

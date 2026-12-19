@@ -1,0 +1,105 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/roster/squad.webp" id="1_ra7yl"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0beh7"]
+atlas = ExtResource("1_ra7yl")
+region = Rect2(512, 384, 512, 384)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_brrlj"]
+atlas = ExtResource("1_ra7yl")
+region = Rect2(1536, 384, 512, 384)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xdjl1"]
+atlas = ExtResource("1_ra7yl")
+region = Rect2(0, 768, 512, 384)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qy0xi"]
+atlas = ExtResource("1_ra7yl")
+region = Rect2(512, 768, 512, 384)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mnvxj"]
+atlas = ExtResource("1_ra7yl")
+region = Rect2(1024, 384, 512, 384)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0beh7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_brrlj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xdjl1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xdjl1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0beh7")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qy0xi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0beh7")
+}],
+"loop": 0,
+"name": &"getup",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qy0xi")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0beh7")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 2.2
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qy0xi")
+}],
+"loop": 0,
+"name": &"knockdown",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0beh7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mnvxj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0beh7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mnvxj")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 7.0
+}]
+metadata/display_scale = 0.6375838926174496
+metadata/sprite_offset = Vector2(0, -189)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "grenade"
+damage = 13
+animation = &"attack"
+frame_durations = PackedFloat32Array(0.18, 0.38, 0.12, 0.32, 0.28)
+active_frames = PackedInt32Array(2)
+hitbox_rect = Rect2(0, -105, 1, 1)
+knockback = 235.0
+knockdown = true
+hitstop = 0.07
+flight_time = 1.04
+ground_radius = Vector2(124, 61)

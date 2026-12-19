@@ -19,6 +19,9 @@ signal hit_landed(attacker: Actor, target: Actor, attack: AttackData, blocked: b
 ## Враг побеждён (в начале падения); score — очки за него из EnemyData.
 @warning_ignore("unused_signal")
 signal enemy_defeated(score: int)
+
+@warning_ignore("unused_signal")
+signal ring_out
 ## Подобран бонус data (PickupData) бойцом collector.
 @warning_ignore("unused_signal")
 signal pickup_collected(data: PickupData, collector: Node2D)

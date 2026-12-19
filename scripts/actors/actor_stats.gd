@@ -69,6 +69,16 @@ extends Resource
 @export var dodge_protection: float
 @export var dodge_cooldown: float
 
+@export_group("Техника")
+@export var parry_window: float
+@export var parry_recovery: float
+@export var counter_window: float
+@export var grip_duration: float
+@export var grip_spacing: float
+@export var max_energy: int
+@export var hit_energy: int
+@export var parry_energy: int
+
 @export_group("Подбор")
 ## Насколько близко по x к бонусу нужно стоять, чтобы подобрать, px.
 @export var pickup_range_x: float = 70.0

@@ -15,6 +15,7 @@ var _pattern_index: int = 0
 var _wait: float = 0.0
 var _closing: float = 0.0
 var _striking: bool = false
+var _finisher_used: bool
 var _step_left: float
 var _step_speed: float
 
@@ -23,8 +24,6 @@ func _ready() -> void:
 	_rules = data as CommanderData
 	_wait = _rules.opening_time
 	super._ready()
-	sprite.scale *= _rules.sprite_scale
-	_flash_material.set_shader_parameter("insignia", _rules.accent)
 	state = State.WAIT
 	facing = -1
 	print("Дуэль: ", _rules.display_name)
@@ -76,6 +75,12 @@ func _update_behavior(delta: float) -> void:
 		return
 	var pattern: PackedInt32Array = _rules.patterns[stage - 1]
 	var move: AttackData = data.attacks[pattern[_pattern_index]]
+	# Один раз за дуэль пытается закончить бой своим коронным приёмом.
+	if not _finisher_used:
+		for candidate in data.attacks:
+			if candidate.animation == &"finish" and _target.health <= roundi(candidate.damage * Game.difficulty.damage_scale):
+				move = candidate
+				break
 	_closing += delta
 	# Если героиня постоянно убегает, прерываем погоню отмеченным рывком.
 	if _closing > _rules.approach_limit and absf(offset.x) > data.attack_range:
@@ -92,8 +97,16 @@ func _update_behavior(delta: float) -> void:
 	_striking = false
 	velocity = Vector2.ZERO
 	state = State.ATTACK
+	if move.animation == &"finish" and _target.health <= roundi(move.damage * Game.difficulty.damage_scale):
+		_finisher_used = true
 	start_attack(move)
 	print(_rules.display_name, " / ", move.name)
+
+
+func _update_animation() -> ActorSprite.Shown:
+	if reaction == Reaction.DEAD and sprite.has_own(&"defeat"):
+		return show_animation_frame(&"defeat", 2 if _dead_on_ground else (0 if vertical_velocity > 0 else 1))
+	return super._update_animation()
 
 
 func _reach(move: AttackData) -> float:

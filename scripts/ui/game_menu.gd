@@ -330,19 +330,20 @@ func _heading() -> void:
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 41, GOLD)
 		Page.CONTROLS:
 			text = "HOW TO PLAY"
-			var keys: Array[String] = ["WASD", "J", "K", "K + J", "L", "U", "J  U", "J  J  U", "ESC"]
+			var keys: Array[String] = ["WASD", "J", "K", "K  J", "L", "U", "J  U", "J  J  U",
+					"HOLD U", "I  J", "K  U  J/U", "O", "ESC"]
 			if _pad:
-				keys = ["STICK", "X", "A", "A + X", "Y", "B", "X  B", "X  X  B", "START"]
+				keys = ["STICK", "X", "A", "A  X", "Y", "B", "X  B", "X  X  B",
+						"HOLD B", "LB  X", "A  B  X/B", "RB", "START"]
 			var actions: Array[String] = ["MOVE", "HIT / PICK UP / USE", "JUMP", "JUMP KICK", "DODGE / ESCAPE STUN",
-					"THROW UP CLOSE / LUNGE", "SWEEP BOTH SIDES", "SHIELD BREAKER", "PAUSE"]
+					"THROW UP CLOSE / LUNGE", "SWEEP BOTH SIDES", "SHIELD BREAKER",
+					"GRAB / TURN / RELEASE TO THROW", "PARRY THEN COUNTER", "AIR COMBO   /   KICK OR SLAM", "NOVA AT FULL ENERGY", "PAUSE"]
 			for i in keys.size():
-				var at := Vector2(x, 255 + 29 * i)
-				_canvas.draw_string(TITLE, at, keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
-				_canvas.draw_string(LABEL, at + Vector2(107, 0), actions[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, PAPER)
-			_canvas.draw_string(LABEL, Vector2(x, 514), "Four hits finish with an uppercut.",
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
-			_canvas.draw_string(LABEL, Vector2(x, 538), "Break a shield with an uppercut or jump kick.",
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
+				var at := Vector2(x, 251 + 24 * i)
+				_canvas.draw_string(TITLE, at, keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 23, MINT)
+				_canvas.draw_string(LABEL, at + Vector2(87, 0), actions[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, PAPER)
+			_canvas.draw_string(LABEL, Vector2(x, 561), "Jump kicks and uppercuts break shields.",
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 18, GOLD)
 	_word(text, Vector2(x, 216), 71, PAPER)
 
 
