@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "harpoon"
+damage = 13
+animation = &"attack"
+frame_durations = PackedFloat32Array(0.22, 0.4, 0.19, 0.4, 0.36)
+active_frames = PackedInt32Array(2)
+hitbox_rect = Rect2(6, -138, 168, 70)
+knockback = 290.0
+knockdown = true
+hitstop = 0.08
+lunge_speed = 750.0

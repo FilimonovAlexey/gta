@@ -26,11 +26,13 @@ const LEVELS: Array[String] = [
 ]
 ## Сцена уровня.
 const LEVEL_SCENE: String = "res://scenes/level/level.tscn"
+var profile := BrawlProfile.new()
 
 ## Текущие очки.
 var score: int = 0:
 	set(value):
 		score = value
+		profile.record(difficulty.title, score)
 		score_changed.emit(value)
 ## Режим выбирают перед началом забега, при перезапуске он сохраняется.
 var difficulty: DifficultyProfile = RULES.modes[RULES.default_mode]
@@ -65,12 +67,19 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var can_write: bool = (not OS.get_cmdline_user_args().has("--autoplay") and not direct_start
+			and DisplayServer.get_name() != "headless" and not OS.get_cmdline_args().has("--script"))
+	profile.setup(BrawlProfile.FILE, can_write)
+	Debug.toggled.connect(_on_debug)
+	Events.hit_landed.connect(_on_hit)
+	Events.level_cleared.connect(_on_clear)
 	Events.enemy_defeated.connect(_on_enemy_defeated)
 	Events.pickup_collected.connect(_on_pickup_collected)
 	Debug.level_requested.connect(load_level)
 
 
 func start_run(index: int = 0) -> void:
+	profile.start(index == 0 and not Debug.enabled and not Debug.god_mode)
 	menu_closed_frame = Engine.get_physics_frames()
 	first_level = index
 	score = 0
@@ -79,6 +88,7 @@ func start_run(index: int = 0) -> void:
 
 
 func show_title() -> void:
+	profile.active = false
 	get_tree().paused = false
 	direct_start = false
 	get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
@@ -108,6 +118,32 @@ func next_level() -> bool:
 		return false
 	load_level(level_index + 1)
 	return true
+
+
+func _on_debug(enabled: bool) -> void:
+	if enabled:
+		profile.active = false
+
+
+func _on_hit(source: Actor, target: Actor, move: AttackData, blocked: bool) -> void:
+	if not source is Player or blocked:
+		return
+	if target is Breakable and not target.is_alive() and (target as Breakable).data.prop_type == "window":
+		profile.award(2)
+	if not target is Enemy:
+		return
+	match move.name:
+		"uppercut":
+			profile.award(0)
+		"collision":
+			profile.award(1)
+
+
+func _on_clear() -> void:
+	match level_index:
+		0: profile.award(3)
+		3: profile.award(4)
+		4: profile.award(5)
 
 
 func _on_enemy_defeated(points: int) -> void:

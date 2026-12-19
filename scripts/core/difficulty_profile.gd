@@ -7,3 +7,5 @@ extends Resource
 @export var damage_scale: float = 1.0
 @export_range(1, 3) var attackers: int = 2
 @export var strike_interval: float
+## Восстановление потраченной жизни после последней дуэли перед портом.
+@export var comeback: int = 0

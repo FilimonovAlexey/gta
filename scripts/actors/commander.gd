@@ -1,6 +1,6 @@
 class_name Commander
 extends Enemy
-## Финальный поединок. Командир выбирает следующую атаку по рисунку фазы.
+## Дуэли на аренах. Каждый соперник выбирает атаку по рисунку своей фазы.
 ## С начала замаха направление фиксируется. При получении урона на восстановлении
 ## его можно прервать, сбить с ног и провести серию.
 
@@ -15,15 +15,19 @@ var _pattern_index: int = 0
 var _wait: float = 0.0
 var _closing: float = 0.0
 var _striking: bool = false
+var _step_left: float
+var _step_speed: float
 
 
 func _ready() -> void:
 	_rules = data as CommanderData
 	_wait = _rules.opening_time
 	super._ready()
+	sprite.scale *= _rules.sprite_scale
+	_flash_material.set_shader_parameter("insignia", _rules.accent)
 	state = State.WAIT
 	facing = -1
-	print("Командир: фаза 1")
+	print("Дуэль: ", _rules.display_name)
 
 
 func _physics_process(delta: float) -> void:
@@ -32,7 +36,7 @@ func _physics_process(delta: float) -> void:
 
 
 func get_state_name() -> String:
-	return "ROOK %d  %s" % [stage, super.get_state_name()]
+	return "%s %d  %s" % [_rules.display_name, stage, super.get_state_name()]
 
 
 func _update_behavior(delta: float) -> void:
@@ -40,14 +44,21 @@ func _update_behavior(delta: float) -> void:
 		_target = _find_target()
 	if _target == null:
 		stop_attack()
+		_step_left = 0.0
 		velocity = Vector2.ZERO
 		state = State.WAIT
 		return
 	if current_attack != null:
 		_attack_step()
 		return
+	if _step_left > 0.0:
+		_step_left = maxf(0, _step_left - delta)
+		velocity = Vector2(-facing * _rules.walk_speed_x, _step_speed) if _step_left > 0 else Vector2.ZERO
+		return
 	var ratio: float = float(health) / data.max_health
-	var phase: int = 3 if ratio <= _rules.phase_three else (2 if ratio <= _rules.phase_two else 1)
+	var phase: int = 2 if ratio <= _rules.phase_two else 1
+	if _rules.patterns.size() > 2 and ratio <= _rules.phase_three:
+		phase = 3
 	if phase > stage:
 		stage = phase
 		_pattern_index = 0
@@ -55,7 +66,7 @@ func _update_behavior(delta: float) -> void:
 		_wait = _rules.change_time
 		Sound.effect(&"alert", -6)
 		phase_changed.emit(stage)
-		print("Командир: фаза ", stage)
+		print(_rules.display_name, " / фаза ", stage)
 	var offset: Vector2 = _target.position - position
 	facing = 1 if offset.x >= 0.0 else -1
 	_wait = maxf(0.0, _wait - delta)
@@ -82,7 +93,7 @@ func _update_behavior(delta: float) -> void:
 	velocity = Vector2.ZERO
 	state = State.ATTACK
 	start_attack(move)
-	print("Приём командира: ", move.name)
+	print(_rules.display_name, " / ", move.name)
 
 
 func _reach(move: AttackData) -> float:
@@ -94,8 +105,16 @@ func _reach(move: AttackData) -> float:
 func _attack_step() -> void:
 	velocity = Vector2.ZERO
 	match get_attack_phase():
+		AttackPhase.STARTUP:
+			# Прыжок перед ударом по земле. Тень и предупреждение остаются на месте.
+			if current_attack.ground_radius.x > 0 and _rules.vault_height > 0:
+				var duration: float = current_attack.get_active_start()
+				var flight: float = sqrt(8.0 * _rules.vault_height / stats.gravity)
+				if not _striking and get_attack_time() >= duration - flight:
+					vertical_velocity = flight * stats.gravity * 0.5
+					_striking = true
 		AttackPhase.ACTIVE:
-			if not _striking and current_attack.ground_radius.x > 0:
+			if current_attack.ground_radius.x > 0 and get_attack_time() - current_attack.get_active_start() < get_physics_process_delta_time():
 				Sound.effect(&"quake")
 			_striking = true
 			velocity.x = current_attack.lunge_speed * facing
@@ -103,16 +122,25 @@ func _attack_step() -> void:
 			var end: float = current_attack.get_active_end()
 			var rest: float = current_attack.get_total_time() - end
 			if get_attack_time() >= end + rest * _rules.recovery_scale[stage - 1]:
+				if current_attack.knockdown and _rules.sidestep_time > 0:
+					_step_left = _rules.sidestep_time
+					var side: float = 1.0 if position.y < walk_bounds.get_center().y else -1.0
+					_step_speed = side * _rules.sidestep_distance / _step_left
 				stop_attack()
 				state = State.WAIT
 
 
 func _on_hit_taken() -> void:
+	_step_left = 0.0
 	state = State.WAIT
 	_closing = 0.0
 
 
-func _get_hit_response(_attack: AttackData, _attacker: Actor) -> HitResult:
+func _get_hit_response(attack: AttackData, attacker: Actor) -> HitResult:
+	if _rules.guard_windup and get_attack_phase() == AttackPhase.STARTUP and is_facing_towards(attacker):
+		if not attack.guard_break:
+			return HitResult.BLOCKED
+		return HitResult.HIT
 	return HitResult.ARMORED if _resists_knockdown() else HitResult.HIT
 
 
@@ -126,14 +154,26 @@ func counter_hint() -> String:
 	if get_attack_phase() == AttackPhase.RECOVERY:
 		return "OPEN   /   ATTACK"
 	match current_attack.name:
-		"quake":
+		"quake", "lockdown", "sinkhole":
 			return "SHOCKWAVE   /   JUMP"
-		"rush":
+		"rush", "blitz", "ram", "flashstep":
 			return "CHARGE   /   STEP ASIDE"
+		"harpoon":
+			return "THRUST   /   STEP ASIDE"
+		"snap", "crescent":
+			return "KICK   /   BACK OFF"
+		"haymaker":
+			return "GUARD   /   JUMP KICK"
+		"shield_bash":
+			return "BASH   /   DODGE"
 	return "PUNCH   /   BACK OFF"
 
 
 func _draw() -> void:
+	if _rules.accent.a > 0 and is_alive():
+		draw_set_transform(Vector2.ZERO, 0, Vector2(1, 0.24))
+		draw_arc(Vector2.ZERO, 64, 0, TAU, 44, Color(_rules.accent, 0.78), 5, true)
+		draw_set_transform(Vector2.ZERO)
 	if current_attack == null:
 		return
 	var phase: AttackPhase = get_attack_phase()

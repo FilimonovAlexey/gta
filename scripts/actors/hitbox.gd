@@ -77,7 +77,8 @@ func collect_hits() -> Array[Actor]:
 		var target: Actor = hurtbox.actor
 		if target == null or target == actor or _hit_actors.has(target):
 			continue
-		var offset: Vector2 = target.global_position - actor.global_position
+		# У летящего предмета своя точка на полу, даже если бросивший уже ушёл.
+		var offset: Vector2 = target.global_position - (get_parent() as Node2D).global_position
 		if attack.ground_radius != Vector2.ZERO:
 			if target.is_airborne() or (offset / attack.ground_radius).length_squared() > 1.0:
 				continue

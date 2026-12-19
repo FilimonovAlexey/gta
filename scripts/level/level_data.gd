@@ -16,6 +16,7 @@ extends Resource
 @export var player_start: Vector2 = Vector2(300.0, 560.0)
 ## Правило боя для данной локации.
 @export var challenge: ChallengeData
+@export var miniboss: CommanderData
 ## Сегменты по порядку (lock_x возрастает).
 @export var segments: Array[LevelSegment] = []
 ## Слои параллакса сзади наперёд.

@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://data/props/crate.tres" id="14_crate"]
 [ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="15_trash_bin"]
 [ext_resource type="Resource" path="res://data/props/supplies.tres" id="16_supplies"]
+[ext_resource type="Resource" path="res://data/props/cooler.tres" id="17_cooler"]
+[ext_resource type="Resource" path="res://data/props/locker.tres" id="18_locker"]
 
 [sub_resource type="Resource" id="Spawn_s1w1_1"]
 script = ExtResource("4_spawn")
@@ -231,6 +233,24 @@ prop = ExtResource("16_supplies")
 x = 4770
 depth = 0.52
 
+[sub_resource type="Resource" id="Prop_6"]
+script = ExtResource("6_placement")
+prop = ExtResource("17_cooler")
+x = 458
+depth = 0.38
+
+[sub_resource type="Resource" id="Prop_7"]
+script = ExtResource("6_placement")
+prop = ExtResource("18_locker")
+x = 2070
+depth = 0.58
+
+[sub_resource type="Resource" id="Prop_8"]
+script = ExtResource("6_placement")
+prop = ExtResource("18_locker")
+x = 4030
+depth = 0.86
+
 [resource]
 script = ExtResource("1_level")
 level_id = "port"
@@ -243,4 +263,4 @@ player_start = Vector2(300, 555)
 segments = Array[ExtResource("2_segment")]([SubResource("Segment_1"), SubResource("Segment_2"), SubResource("Segment_3"), SubResource("Segment_4"), SubResource("Segment_boss")])
 layers = Array[ExtResource("5_layer")]([SubResource("Layer_sky"), SubResource("Layer_far"), SubResource("Layer_mid"), SubResource("Layer_main"), SubResource("Layer_props")])
 arena_texture_path = "res://assets/backgrounds/port/arena.png"
-props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5")])
+props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8")])

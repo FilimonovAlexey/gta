@@ -24,6 +24,16 @@ extends Actor
 ##   R в режиме отладки воскрешает.
 
 signal dodge_changed(fraction: float)
+signal weapon_changed(item: PickupData, uses: int)
+
+const DRIVE: AttackData = preload("res://data/attacks/player/drive.tres")
+const SWEEP: AttackData = preload("res://data/attacks/player/sweep.tres")
+const BREAKER: AttackData = preload("res://data/attacks/player/breaker.tres")
+const THROW: AttackData = preload("res://data/attacks/player/throw.tres")
+const COLLISION: AttackData = preload("res://data/attacks/player/collision.tres")
+const CLUB: AttackData = preload("res://data/attacks/player/club.tres")
+const TOSS: AttackData = preload("res://data/attacks/player/toss.tres")
+const BOTTLE: AttackData = preload("res://data/attacks/player/bottle.tres")
 
 enum State { IDLE, WALK, JUMP, JUMP_ATTACK, LAND, ATTACK, PICKUP, VICTORY, DODGE }
 
@@ -73,6 +83,11 @@ var _input_move: Vector2 = Vector2.ZERO
 var _jump_pressed: bool = false
 ## Сколько ещё помнится нажатие attack, с.
 var _attack_buffer: float = 0.0
+var _power: bool
+var _released: bool
+var weapon: PickupData
+var uses: int
+var _hand := Node2D.new()
 ## Индекс текущего удара серии и того, с которого начнётся следующая атака.
 var _combo_index: int = 0
 var _next_combo_index: int = 0
@@ -98,6 +113,7 @@ var _bot_attack_timer: float = 0.0
 
 func _ready() -> void:
 	super._ready()
+	_flash_material.set_shader_parameter("suit", Game.profile.suit)
 	immortal = Debug.god_mode
 	Debug.god_mode_changed.connect(_on_god_mode_changed)
 	Debug.revive_requested.connect(_on_revive_requested)
@@ -105,6 +121,9 @@ func _ready() -> void:
 	died.connect(_on_died)
 	Events.segment_cleared.connect(_on_segment_cleared)
 	Events.hit_landed.connect(_remember_target)
+	visual.add_child(_hand)
+	add_to_flash_material(_hand)
+	_hand.draw.connect(_draw_weapon)
 
 
 func get_state_name() -> String:
@@ -119,6 +138,7 @@ func _read_controls(delta: float) -> void:
 		_dodge_left = maxf(0, _dodge_left - delta)
 		dodge_changed.emit(1.0 - _dodge_left / stats.dodge_cooldown)
 	var attack_pressed: bool = false
+	var power_pressed: bool = false
 	if _autoplay:
 		attack_pressed = _read_bot_input(delta)
 	else:
@@ -131,7 +151,9 @@ func _read_controls(delta: float) -> void:
 				# За время хитстопа игрок может уже отпустить стик или клавишу.
 				_dodge_direction = _input_move.normalized()
 			attack_pressed = Input.is_action_just_pressed("attack")
-	if attack_pressed:
+			power_pressed = Input.is_action_just_pressed("power") and not is_airborne()
+	if attack_pressed or power_pressed:
+		_power = power_pressed
 		_attack_buffer = stats.attack_buffer_time
 	elif _hitstop_time <= 0:
 		_attack_buffer = maxf(_attack_buffer - delta, 0.0)
@@ -168,7 +190,7 @@ func _update_behavior(delta: float) -> void:
 				_air_attack_used = false
 				_next_combo_index = 0
 				_set_state(State.JUMP)
-			elif _attack_buffer > 0.0 and _try_pickup():
+			elif _attack_buffer > 0.0 and not _power and _try_pickup():
 				_attack_buffer = 0.0
 			elif not combo.is_empty() and _consume_attack_press():
 				_start_combo_attack(_next_combo_index)
@@ -250,6 +272,9 @@ func _move_dodge(delta: float) -> void:
 
 
 func _draw() -> void:
+	if current_attack in [SWEEP, BREAKER, DRIVE, THROW] and get_attack_phase() == AttackPhase.ACTIVE:
+		_draw_arc()
+		return
 	if state != State.DODGE or not sprite.visible:
 		return
 	var trail: Vector2 = _dodge_start - position
@@ -264,11 +289,33 @@ func _draw() -> void:
 		draw_line(at + trail * (0.51 + i * 0.14), at, Color(0.4, 1.0, 0.96, fade), 4, true)
 
 
+func _draw_arc() -> void:
+	var t: float = (get_attack_time() - current_attack.get_active_start()) / (
+			current_attack.get_active_end() - current_attack.get_active_start())
+	var sweep: bool = current_attack == SWEEP
+	var center := Vector2(0, -95 if sweep else -102)
+	var span := Vector2(1, 0.25) if sweep else Vector2(1, 0.92)
+	var angle: float = t * TAU if sweep else lerpf(-1.2, 0.85, t)
+	draw_set_transform(center, 0, span * Vector2(facing, 1))
+	for i in 3:
+		var radius: float = (136 if sweep else 105) - 9 * i
+		draw_arc(Vector2.ZERO, radius, angle - (PI if sweep else 1.2), angle, 24,
+				FightPanel.GOLD if i == 0 else FightPanel.MINT, (10 if sweep else 5) - i * 2, true)
+
+
 func _update_ground_attack() -> void:
+	if current_attack in [SWEEP, BREAKER, DRIVE, THROW]:
+		queue_redraw()
 	var phase: AttackPhase = get_attack_phase()
 	velocity = Vector2.ZERO
 	if phase == AttackPhase.STARTUP:
 		_apply_step()
+	elif phase == AttackPhase.ACTIVE:
+		velocity.x = current_attack.lunge_speed * facing
+		if current_attack == TOSS and not _released:
+			_released = true
+			FlyingStrike.new().launch(self, BOTTLE)
+			equip(null)
 	var can_chain: bool = attack_connected and _combo_index < combo.size() - 1
 	if phase >= AttackPhase.RECOVERY and can_chain and _consume_attack_press():
 		# Конец активного окна (или recovery) попавшего удара: сразу следующий.
@@ -282,19 +329,79 @@ func _update_ground_attack() -> void:
 
 func _start_combo_attack(index: int) -> void:
 	_combo_index = index
+	_released = false
 	velocity = Vector2.ZERO
 	# Развернуться можно только между ударами — в момент начала очередного.
 	if not is_zero_approx(_input_move.x):
 		facing = 1 if _input_move.x > 0.0 else -1
-	_step_speed = _follow_up_speed(combo[index]) if index > 0 else 0.0
+	var move: AttackData = combo[index]
+	if _power:
+		if index == 0:
+			move = THROW if _has_grab_target() else DRIVE
+		else:
+			move = SWEEP if index == 1 else BREAKER
+	elif weapon != null:
+		move = CLUB if weapon.kind == PickupData.Kind.BATON else TOSS
+	if move != combo[index]:
+		# Альтернативные приёмы завершают серию.
+		_combo_index = combo.size() - 1
+	_step_speed = _follow_up_speed(move) if index > 0 else 0.0
 	_combo_target = null
-	start_attack(combo[index])
+	start_attack(move)
 	_apply_step()
 	_set_state(State.ATTACK)
 
 
-func _remember_target(attacker: Actor, target: Actor, _attack: AttackData, _blocked: bool) -> void:
-	if attacker != self or state != State.ATTACK or not target is Enemy or not target.is_alive():
+func _can_grab(foe: Actor) -> bool:
+	if not foe is Enemy or foe is Commander or not foe.can_be_hit() or foe.is_airborne():
+		return false
+	var enemy := foe as Enemy
+	return not enemy.data.has_shield or not enemy.is_facing_towards(self)
+
+
+func _has_grab_target() -> bool:
+	for node in get_tree().get_nodes_in_group(Enemy.GROUP):
+		var foe := node as Enemy
+		if not _can_grab(foe):
+			continue
+		var offset: Vector2 = foe.position - position
+		if absf(offset.y) <= hitbox.depth_tolerance and offset.x * facing >= 0:
+			if offset.x * facing < THROW.hitbox_rect.end.x + foe.stats.hurtbox_rect.size.x * 0.5:
+				return true
+	return false
+
+
+func _attack_targets() -> Array[Actor]:
+	var result: Array[Actor] = []
+	if current_attack == TOSS or (current_attack == THROW and attack_connected):
+		return result
+	var hits := super._attack_targets()
+	if current_attack != THROW:
+		return hits
+	var nearest: Actor
+	for foe in hits:
+		if not _can_grab(foe) or (foe.position.x - position.x) * facing < 0:
+			continue
+		if nearest == null or absf(foe.position.x - position.x) < absf(nearest.position.x - position.x):
+			nearest = foe
+	if nearest != null:
+		result.append(nearest)
+	return result
+
+
+func _remember_target(attacker: Actor, target: Actor, move: AttackData, _blocked: bool) -> void:
+	if attacker != self or move != current_attack:
+		return
+	if move == THROW and target.is_airborne():
+		FlyingStrike.new().launch(self, COLLISION, target)
+	elif move == CLUB and not _released:
+		_released = true
+		uses -= 1
+		if uses <= 0:
+			equip(null)
+		else:
+			weapon_changed.emit(weapon, uses)
+	if state != State.ATTACK or not target is Enemy or not target.is_alive():
 		return
 	if not is_instance_valid(_combo_target) or absf(target.position.x - position.x) < absf(_combo_target.position.x - position.x):
 		_combo_target = target as Enemy
@@ -321,7 +428,7 @@ func _enemy_in_reach() -> bool:
 	if combo.is_empty():
 		return false
 	var direction: int = facing if is_zero_approx(_input_move.x) else int(signf(_input_move.x))
-	var attack: AttackData = combo[_next_combo_index]
+	var attack: AttackData = CLUB if weapon != null and weapon.kind == PickupData.Kind.BATON else combo[_next_combo_index]
 	for node in get_tree().get_nodes_in_group(Enemy.GROUP):
 		var foe := node as Enemy
 		if foe == null or not foe.can_be_hit():
@@ -383,6 +490,42 @@ func _update_visual() -> void:
 	if state == State.PICKUP and reaction == Reaction.NONE and not is_sprite_shown():
 		squash = PICKUP_SQUASH * sin(PI * clampf(_state_time / maxf(stats.pickup_time, 0.001), 0.0, 1.0))
 	visual.scale.y = 1.0 - squash
+	_position_weapon()
+
+
+func equip(item: PickupData) -> void:
+	weapon = item
+	uses = item.amount if item != null else 0
+	_hand.queue_redraw()
+	weapon_changed.emit(weapon, uses)
+
+
+func _position_weapon() -> void:
+	_hand.visible = (weapon != null or current_attack == CLUB) and reaction == Reaction.NONE and (
+			state in [State.IDLE, State.WALK] or current_attack in [TOSS, CLUB])
+	if not _hand.visible:
+		return
+	_hand.position = Vector2(33, -131)
+	_hand.rotation = -1.18
+	if state == State.WALK:
+		_hand.position = Vector2(35 if sprite.frame in [0, 3] else 32, -130)
+		_hand.rotation += sin(sprite.frame * TAU / 6.0) * 0.09
+	elif current_attack != null:
+		match get_attack_phase():
+			AttackPhase.STARTUP:
+				_hand.position = Vector2(19, -153)
+				_hand.rotation = -1.29
+			AttackPhase.ACTIVE:
+				_hand.position = Vector2(78, -144)
+				_hand.rotation = lerpf(-0.58, 0.38, (get_attack_time() - current_attack.get_active_start()) /
+						(current_attack.get_active_end() - current_attack.get_active_start()))
+			_:
+				_hand.position = Vector2(41, -130) if sprite.frame == 2 else Vector2(38, -145)
+
+
+func _draw_weapon() -> void:
+	if weapon != null or current_attack == CLUB:
+		StreetArt.weapon(_hand, PickupData.Kind.BATON if current_attack == CLUB else weapon.kind)
 
 
 func _consume_attack_press() -> bool:
@@ -426,6 +569,7 @@ func _on_health_changed(current: int, maximum: int) -> void:
 
 
 func _on_died() -> void:
+	equip(null)
 	print("Героиня погибла")
 
 
@@ -462,6 +606,8 @@ func _walk_from_input() -> void:
 func _set_state(new_state: State) -> void:
 	if new_state == state:
 		return
+	if state in [State.ATTACK, State.DODGE]:
+		queue_redraw()
 	state = new_state
 	_state_time = 0.0
 

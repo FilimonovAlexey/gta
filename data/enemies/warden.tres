@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CommanderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/commander_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/attacks/chiefs/lockdown.tres" id="3_move"]
+[ext_resource type="Resource" path="res://data/attacks/bruiser/haymaker.tres" id="4_move"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "WARDEN FLINT"
+accent = Color(0.98, 0.25, 0.14, 1)
+sprite_scale = 1.1
+max_health = 105
+walk_speed_x = 188.0
+walk_speed_y = 132.0
+sprite_frames_path = "res://assets/sprites/bruiser/bruiser.tres"
+hurtbox_rect = Rect2(-38.5, -213, 77, 213)
+shadow_radius = Vector2(57, 14)
+hurt_time = 0.26
+knockdown_launch_velocity = 338.0
+down_time = 0.47
+getup_time = 0.37
+getup_invuln_time = 0.34
+death_blink_time = 0.88
+hits_to_knockdown = 4
+enemy_type = "warden"
+attacks = Array[ExtResource("2_attack")]([ExtResource("3_move"), ExtResource("4_move")])
+attack_range = 141.0
+score = 650
+phase_two = 0.5
+opening_time = 1.35
+change_time = 0.53
+patterns = Array[PackedInt32Array]([PackedInt32Array(0, 1, 1), PackedInt32Array(0, 1)])
+recovery_scale = PackedFloat32Array(1, 0.86)
+approach_limit = 1.7
+guard_windup = true

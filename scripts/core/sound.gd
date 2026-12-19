@@ -31,10 +31,11 @@ func _ready() -> void:
 		_pool.append(voice)
 	for id: String in ["hit", "kick", "smash", "land", "step", "shield", "wood", "steel",
 			"swing", "gate", "pass", "cash", "health", "move", "accept", "clear", "revive", "ko",
-			"alert", "horn", "quake"]:
+			"alert", "horn", "quake", "glass", "finish"]:
 		_sounds[StringName(id)] = load("res://assets/audio/sfx/%s.wav" % id) as AudioStream
 	Events.hit_landed.connect(_on_hit)
 	Events.pickup_collected.connect(_on_pickup)
+	Events.glass_broken.connect(_on_glass)
 	Events.level_cleared.connect(effect.bind(&"clear"))
 	Events.player_died.connect(effect.bind(&"ko"))
 
@@ -119,5 +120,12 @@ func _on_hit(_attacker: Actor, target: Actor, attack: AttackData, blocked: bool)
 		effect(&"hit")
 
 
+func _on_glass(_at: Vector2, _width: float) -> void:
+	effect(&"glass")
+
+
 func _on_pickup(data: PickupData, _collector: Node2D) -> void:
-	effect(&"cash" if data.kind == PickupData.Kind.SCORE else &"health", -4.0)
+	if data.is_weapon():
+		effect(&"steel", -6)
+	else:
+		effect(&"cash" if data.kind == PickupData.Kind.SCORE else &"health", -4.0)

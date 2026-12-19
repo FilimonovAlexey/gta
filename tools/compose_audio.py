@@ -218,7 +218,22 @@ def campaign():
     score("freedom", 96, 43, [3, -4, 0, -2, 3, -2, -4, 0], 0)
 
 
+def impact_effects():
+    # Короткий треск, затем россыпь звенящих осколков.
+    rng = np.random.default_rng(394)
+    t = times(.72)
+    glass = np.diff(rng.standard_normal(len(t)), prepend=0) * env(t, .001, .035)
+    for delay, freq in zip(rng.uniform(0, .42, 42), rng.uniform(1660, 9500, 42)):
+        u = np.maximum(t - delay, 0)
+        glass += sin(TAU * freq * u) * env(u, .002, .042) * (.55 - delay)
+    save("sfx", "glass", glass)
+    t = times(.62)
+    bass = sweep(t, 48, 289, .044) * env(t, .003, .19)
+    save("sfx", "finish", bass + .28 * sin(TAU * 95 * t) * env(t, .044, .17))
+
+
 if __name__ == "__main__":
+    impact_effects()
     effects()
     ambience()
     score("escape", 116, 38, [0, -4, -5, -2, 0, -4, -7, -2], 1)

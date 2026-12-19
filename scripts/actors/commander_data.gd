@@ -1,5 +1,12 @@
 class_name CommanderData
 extends EnemyData
+
+@export var display_name: String = "COMMANDER ROOK"
+@export var accent: Color = Color.TRANSPARENT
+@export var sprite_scale: float = 1.0
+@export var guard_windup: bool
+@export var vault_height: float
+@export var sidestep_time: float
 ## Порядок атак в каждой фазе хранит индексы массива attacks.
 
 @export_range(0.0, 1.0) var phase_two: float

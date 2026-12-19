@@ -42,6 +42,12 @@ func _ready() -> void:
 	var life := StageLife.new()
 	life.stage = level_data.level_id
 	background.add_child(life)
+	var arena := background.get_node_or_null("Arena")
+	if arena != null:
+		background.move_child(arena, -1)
+	var weather := StageWeather.new()
+	foreground.add_child(weather)
+	weather.setup(level_data, background)
 	var player := street.get_node_or_null("World/Player") as Player
 	if player != null:
 		player.set_walk_bounds(street.get_walk_bounds())
@@ -98,6 +104,9 @@ static func build_backdrop(data: LevelData, back: Node2D, front: Node2D) -> void
 		arena.name = "Arena"
 		arena.texture = texture
 		arena.centered = false
+		var transition := ShaderMaterial.new()
+		transition.shader = preload("res://assets/shaders/panorama_edge.gdshader")
+		arena.material = transition
 		arena.scale = Vector2(SCREEN_WIDTH / texture.get_width(), BackgroundLayer.SCREEN_HEIGHT / texture.get_height())
 		arena.position = Vector2(data.get_arena_x() - SCREEN_WIDTH * 0.5, 0.0)
 		back.add_child(arena)

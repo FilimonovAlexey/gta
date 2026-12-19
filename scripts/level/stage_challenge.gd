@@ -44,6 +44,7 @@ func setup(level: LevelData, player: Player, spawner: EnemySpawner, hud: LevelHu
 	_meter.draw.connect(_draw_meter)
 	Events.segment_started.connect(begin)
 	Events.segment_cleared.connect(finish)
+	Events.duel_started.connect(finish)
 	set_physics_process(false)
 
 

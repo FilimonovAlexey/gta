@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PropData" format=3]
+
+[ext_resource type="Script" path="res://scripts/props/prop_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/props/pickup_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/pickups/baton.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+max_health = 2
+knockdown_launch_velocity = 337.0
+death_blink_time = 0.58
+prop_type = "locker"
+body_size = Vector2(82, 78)
+texture_path = "res://assets/backgrounds/breakables/crate.png"
+broken_texture_path = "res://assets/backgrounds/breakables/crate_broken.png"
+hurtbox_height = 170.0
+hits_to_break = 2
+drops = Array[ExtResource("2")]([ExtResource("3")])

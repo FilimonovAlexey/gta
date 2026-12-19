@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CommanderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/commander_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="2_attack"]
+[ext_resource type="Resource" path="res://data/attacks/chiefs/flashstep.tres" id="3_move"]
+[ext_resource type="Resource" path="res://data/attacks/chiefs/crescent.tres" id="4_move"]
+[ext_resource type="Resource" path="res://data/attacks/vice/snap.tres" id="5_move"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "AGENT VEGA"
+accent = Color(1, 0.16, 0.62, 1)
+sprite_scale = 1.1
+max_health = 156
+walk_speed_x = 265.0
+walk_speed_y = 205.0
+sprite_frames_path = "res://assets/sprites/vice/vice.tres"
+hurtbox_rect = Rect2(-33, -202, 66, 202)
+shadow_radius = Vector2(57, 14)
+hurt_time = 0.26
+knockdown_launch_velocity = 338.0
+down_time = 0.47
+getup_time = 0.37
+getup_invuln_time = 0.34
+death_blink_time = 0.88
+hits_to_knockdown = 4
+enemy_type = "vega"
+attacks = Array[ExtResource("2_attack")]([ExtResource("3_move"), ExtResource("4_move"), ExtResource("5_move")])
+attack_range = 141.0
+score = 1300
+phase_two = 0.5
+opening_time = 1.35
+change_time = 0.53
+patterns = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 1), PackedInt32Array(0, 2, 1, 0, 1)])
+recovery_scale = PackedFloat32Array(1, 0.86)
+approach_limit = 1.7
+sidestep_distance = 86.0
+sidestep_time = 0.34

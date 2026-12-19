@@ -24,6 +24,7 @@ var _hits: int = 0
 var _chain_timer := Timer.new()
 var _shield_timer := Timer.new()
 var _dodge: float = 1.0
+var _gear: String
 
 
 func setup(data: LevelData, player: Player) -> void:
@@ -34,6 +35,7 @@ func setup(data: LevelData, player: Player) -> void:
 	_trail = float(_health) / _maximum
 	player.health_changed.connect(_on_health_changed)
 	player.dodge_changed.connect(_on_dodge_changed)
+	player.weapon_changed.connect(_on_weapon)
 	add_child(_shield_timer)
 	_shield_timer.one_shot = true
 	_shield_timer.timeout.connect(queue_redraw)
@@ -45,6 +47,7 @@ func setup(data: LevelData, player: Player) -> void:
 	Game.lives_changed.connect(_on_lives_changed)
 	Events.wave_started.connect(_on_wave)
 	Events.segment_cleared.connect(_on_clear)
+	Events.duel_started.connect(_on_duel)
 	if not data.display_name.is_empty():
 		_intro = true
 		get_tree().create_timer(LevelDirector.TITLE_TIME, false).timeout.connect(_on_intro_ended)
@@ -71,6 +74,11 @@ func _on_hit(attacker: Actor, target: Actor, attack: AttackData, blocked: bool) 
 			_hits += 1
 			queue_redraw()
 		_chain_timer.start(target.stats.hit_chain_window)
+
+
+func _on_weapon(item: PickupData, uses: int) -> void:
+	_gear = "%s    x%d" % [item.display_name, uses] if item != null else ""
+	queue_redraw()
 
 
 func _on_dodge_changed(fraction: float) -> void:
@@ -117,6 +125,11 @@ func _on_wave(segment: int, wave: int) -> void:
 	queue_redraw()
 
 
+func _on_duel(_segment: int) -> void:
+	_wave = ""
+	queue_redraw()
+
+
 func _on_clear(segment: int) -> void:
 	_wave = ""
 	_cleared = segment + 1
@@ -127,6 +140,9 @@ func _draw() -> void:
 	if _data == null:
 		return
 	_draw_player()
+	if not _gear.is_empty():
+		_slant(212, 151, 158, 29, INK)
+		draw_string(TITLE, Vector2(221, 173), _gear, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MINT)
 	if not _shield_timer.is_stopped():
 		var keys: String = "K + J" if Input.get_connected_joypads().is_empty() else "A + X"
 		_slant(211, 118, 164, 29, INK)

@@ -26,15 +26,40 @@ signal stop_reached
 var stop_x: float = INF
 ## Камера стоит в замке.
 var locked: bool = false
+var _shake_left: float
+var _shake_duration: float
+var _amplitude: float
+var _base_zoom := Vector2.ONE
+
+
+func shake(strength: float, duration: float) -> void:
+	_amplitude = maxf(strength, _amplitude)
+	_shake_duration = duration
+	_shake_left = duration
+
+
+func _shake_step(delta: float) -> void:
+	if _shake_left <= 0.0:
+		return
+	_shake_left = maxf(0, _shake_left - delta / Engine.time_scale)
+	var t: float = _shake_left / _shake_duration
+	var d := Vector2(sin(t * 25.0), cos(t * 35.0) * 0.65) * _amplitude
+	offset = d * t
+	# Небольшой наезд прикрывает края панорамы. Замки и границы ходьбы не сдвигаем.
+	zoom = _base_zoom * (1 + t * _amplitude * 0.003)
+	if _shake_left <= 0:
+		_amplitude = 0.0
 
 
 func _ready() -> void:
+	_base_zoom = zoom
 	position_smoothing_enabled = false
 	global_position = Vector2(_clamp_center(_desired_x()), get_half_size().y)
 	reset_smoothing()
 
 
 func _physics_process(delta: float) -> void:
+	_shake_step(delta)
 	if locked:
 		global_position.x = stop_x
 	else:
@@ -59,7 +84,7 @@ func release(next_stop_x: float = INF) -> void:
 
 ## Половина видимой области в мировых пикселях.
 func get_half_size() -> Vector2:
-	return get_viewport_rect().size * 0.5 / zoom
+	return get_viewport_rect().size * 0.5 / _base_zoom
 
 
 ## Видимая часть мира по положению камеры (без отставания canvas transform).

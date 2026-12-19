@@ -42,6 +42,9 @@ extends Resource
 @export var combo_step: float = 0.0
 ## Нулевой радиус — обычный удар. Волна по земле задевает только внутри эллипса.
 @export var ground_radius: Vector2 = Vector2.ZERO
+## Для броска через плечо и полёта бутылки. Ноль оставляет параметры бойца.
+@export var launch_speed: float = 0.0
+@export var flight_time: float = 0.0
 
 
 func get_frame_count() -> int:

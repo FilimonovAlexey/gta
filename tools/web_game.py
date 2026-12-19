@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "builds" / "web"
 INDEX = WEB / "index.html"
 BUNDLE = WEB.parent / "miami-brawl-web.zip"
+# Хранилище профиля в браузере привязано к источнику, включая порт.
+DEFAULT_PORT = 8073
 
 
 def build() -> None:
@@ -56,7 +58,7 @@ def main() -> None:
     mode.add_argument("--build-only", action="store_true", help="Только собрать и упаковать")
     mode.add_argument("--serve-only", action="store_true", help="Запустить готовую сборку")
     parser.add_argument("--no-browser", action="store_true", help="Не открывать браузер автоматически")
-    parser.add_argument("--port", type=int, default=0, help="Порт на 127.0.0.1, по умолчанию свободный")
+    parser.add_argument("--port", type=int, help="Порт на 127.0.0.1, по умолчанию 8073. 0 — свободный")
     args = parser.parse_args()
     if not args.serve_only:
         build()
@@ -65,7 +67,15 @@ def main() -> None:
     if not INDEX.is_file():
         sys.exit("Сначала соберите игру без --serve-only.")
     handler = functools.partial(GameHandler, directory=str(WEB))
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+    try:
+        port = DEFAULT_PORT if args.port is None else args.port
+        local = ThreadingHTTPServer(("127.0.0.1", port), handler)
+    except OSError as error:
+        if args.port is not None:
+            sys.exit(f"Не удалось открыть порт {args.port}. {error}")
+        print(f"Порт {DEFAULT_PORT} недоступен. На временном порту будет отдельный профиль.")
+        local = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    with local as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"Miami Brawl  {url}  (Ctrl+C для остановки)", flush=True)
         if not args.no_browser:

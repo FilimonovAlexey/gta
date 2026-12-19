@@ -132,6 +132,7 @@ var _hurt_push_speed: float = 0.0
 var _dead_on_ground: bool = false
 ## DEAD: отработал ли уже _on_death_finished().
 var _death_finished: bool = false
+var _throw_time: float
 ## Часы для мигания.
 var _blink_clock: float = 0.0
 ## Множитель скорости по поверхности. Прыжок и отбрасывание от него не зависят.
@@ -390,6 +391,7 @@ func kill() -> void:
 
 ## Вернуть бойца к жизни в точке at с полным здоровьем.
 func revive(at: Vector2, protection: float = 0.0) -> void:
+	_throw_time = 0.0
 	stop_attack()
 	_set_reaction(Reaction.NONE)
 	health = stats.max_health
@@ -496,6 +498,9 @@ func _receive_hit(attack: AttackData, origin_x: float, armored: bool) -> void:
 		_set_reaction(Reaction.HURT)
 		_hurt_push_speed = push_speed
 		velocity = Vector2(push_speed, 0.0)
+	if attack.launch_speed > 0.0 and reaction in [Reaction.KNOCKDOWN, Reaction.DEAD]:
+		vertical_velocity = attack.launch_speed
+		_throw_time = 2 * attack.launch_speed / stats.gravity if attack.name == "throw" else 0.0
 
 
 ## Удар принят щитом: урона нет, ударившего отталкивает назад.
@@ -573,6 +578,7 @@ func _reach_ground_dead() -> void:
 
 
 func _handle_landed() -> void:
+	_throw_time = 0.0
 	match reaction:
 		Reaction.NONE:
 			_on_landed()
@@ -634,10 +640,14 @@ func _play_landing() -> void:
 	Sound.effect(&"land", -5.0 if reaction != Reaction.NONE else -10.0)
 
 
+func _attack_targets() -> Array[Actor]:
+	return hitbox.collect_hits()
+
+
 func _check_hits() -> void:
 	if current_attack == null or not hitbox.is_active():
 		return
-	var targets: Array[Actor] = hitbox.collect_hits()
+	var targets: Array[Actor] = _attack_targets()
 	if targets.is_empty():
 		return
 	var attack: AttackData = current_attack
@@ -692,6 +702,14 @@ func _update_visual() -> void:
 	visual.rotation = 0.0 if _sprite_shown == ActorSprite.Shown.FRAMES and reaction != Reaction.NONE else _get_fall_rotation()
 	# Лёжа фигура поворачивается вокруг ног; приподнимаем её, чтобы лежала на земле.
 	visual.position.y = -height - body.size.x * 0.5 * absf(sin(visual.rotation))
+	if _throw_time > 0.0:
+		# Вращение вокруг корпуса. Ступни не служат осью броска.
+		var pivot := Vector2(0, -stats.hurtbox_rect.size.y * 0.31)
+		var t: float = clampf(_reaction_time / _throw_time, 0, 1)
+		visual.rotation = -facing * TAU * smoothstep(0, 1, t)
+		visual.position = Vector2(0, -height) + pivot - pivot.rotated(visual.rotation)
+	else:
+		visual.position.x = 0
 	hurtbox.position.y = -height
 	hitbox.position.y = -height
 	var flash: Color = _get_flash()

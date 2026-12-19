@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://data/props/crate.tres" id="14_crate"]
 [ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="15_trash_bin"]
 [ext_resource type="Resource" path="res://data/props/supplies.tres" id="16_supplies"]
+[ext_resource type="Resource" path="res://data/props/locker.tres" id="17_locker"]
+[ext_resource type="Resource" path="res://data/props/cooler.tres" id="18_cooler"]
+[ext_resource type="Resource" path="res://data/enemies/warden.tres" id="duel"]
 
 [sub_resource type="Resource" id="Spawn_s1w1_1"]
 script = ExtResource("4_spawn")
@@ -131,16 +134,9 @@ side = 0
 depth = 0.5
 delay = 0.0
 
-[sub_resource type="Resource" id="Spawn_s5w2_2"]
-script = ExtResource("4_spawn")
-enemy = ExtResource("8_patrol")
-side = 1
-depth = 0.12
-delay = 1.4
-
 [sub_resource type="Resource" id="Wave_s5_2"]
 script = ExtResource("3_wave")
-spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s5w2_1"), SubResource("Spawn_s5w2_2")])
+spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s5w2_1")])
 
 [sub_resource type="Resource" id="Segment_5"]
 script = ExtResource("2_segment")
@@ -228,16 +224,35 @@ prop = ExtResource("16_supplies")
 x = 4580
 depth = 0.21
 
+[sub_resource type="Resource" id="Prop_6"]
+script = ExtResource("6_placement")
+prop = ExtResource("17_locker")
+x = 710
+depth = 0.18
+
+[sub_resource type="Resource" id="Prop_7"]
+script = ExtResource("6_placement")
+prop = ExtResource("18_cooler")
+x = 1790
+depth = 0.5
+
+[sub_resource type="Resource" id="Prop_8"]
+script = ExtResource("6_placement")
+prop = ExtResource("17_locker")
+x = 4310
+depth = 0.65
+
 [resource]
 script = ExtResource("1_level")
 level_id = "cellblock"
 display_name = "CELLBLOCK"
 level_length = 5750
 challenge = ExtResource("7_rules")
+miniboss = ExtResource("duel")
 walk_top = 434.0
 walk_bottom = 695.0
 player_start = Vector2(300, 564)
 segments = Array[ExtResource("2_segment")]([SubResource("Segment_1"), SubResource("Segment_2"), SubResource("Segment_3"), SubResource("Segment_4"), SubResource("Segment_5")])
 layers = Array[ExtResource("5_layer")]([SubResource("Layer_sky"), SubResource("Layer_far"), SubResource("Layer_mid"), SubResource("Layer_main"), SubResource("Layer_props")])
 arena_texture_path = "res://assets/backgrounds/cellblock/arena.png"
-props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5")])
+props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8")])

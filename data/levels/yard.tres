@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://data/props/crate.tres" id="14_crate"]
 [ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="15_trash_bin"]
 [ext_resource type="Resource" path="res://data/props/supplies.tres" id="16_supplies"]
+[ext_resource type="Resource" path="res://data/props/cooler.tres" id="17_cooler"]
+[ext_resource type="Resource" path="res://data/props/locker.tres" id="18_locker"]
+[ext_resource type="Resource" path="res://data/enemies/bolt.tres" id="duel"]
 
 [sub_resource type="Resource" id="Spawn_s1w1_1"]
 script = ExtResource("4_spawn")
@@ -145,16 +148,9 @@ side = 1
 depth = 0.17
 delay = 0.0
 
-[sub_resource type="Resource" id="Spawn_s5w2_2"]
-script = ExtResource("4_spawn")
-enemy = ExtResource("8_patrol")
-side = 0
-depth = 0.85
-delay = 0.68
-
 [sub_resource type="Resource" id="Wave_s5_2"]
 script = ExtResource("3_wave")
-spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s5w2_1"), SubResource("Spawn_s5w2_2")])
+spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s5w2_1")])
 
 [sub_resource type="Resource" id="Segment_5"]
 script = ExtResource("2_segment")
@@ -248,16 +244,35 @@ prop = ExtResource("16_supplies")
 x = 5270
 depth = 0.51
 
+[sub_resource type="Resource" id="Prop_7"]
+script = ExtResource("6_placement")
+prop = ExtResource("17_cooler")
+x = 537
+depth = 0.52
+
+[sub_resource type="Resource" id="Prop_8"]
+script = ExtResource("6_placement")
+prop = ExtResource("18_locker")
+x = 1930
+depth = 0.6
+
+[sub_resource type="Resource" id="Prop_9"]
+script = ExtResource("6_placement")
+prop = ExtResource("18_locker")
+x = 5010
+depth = 0.16
+
 [resource]
 script = ExtResource("1_level")
 level_id = "yard"
 display_name = "THE YARD"
 level_length = 6520
 challenge = ExtResource("7_rules")
+miniboss = ExtResource("duel")
 walk_top = 430.0
 walk_bottom = 680.0
 player_start = Vector2(300, 555)
 segments = Array[ExtResource("2_segment")]([SubResource("Segment_1"), SubResource("Segment_2"), SubResource("Segment_3"), SubResource("Segment_4"), SubResource("Segment_5")])
 layers = Array[ExtResource("5_layer")]([SubResource("Layer_sky"), SubResource("Layer_far"), SubResource("Layer_mid"), SubResource("Layer_main"), SubResource("Layer_props")])
 arena_texture_path = "res://assets/backgrounds/yard/arena.png"
-props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6")])
+props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8"), SubResource("Prop_9")])

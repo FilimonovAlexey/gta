@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Общая навигация для заставки, паузы и результата забега.
 ## Сама игра при открытом меню остаётся в дереве и полностью останавливается.
 
-enum Page { CLOSED, TITLE, PAUSE, CONTROLS, AUDIO, LOST, FINISHED, RESTART, DIFFICULTY }
+enum Page { CLOSED, TITLE, PAUSE, CONTROLS, AUDIO, LOST, FINISHED, RESTART, DIFFICULTY, LOCKER }
 
 const POSTER: Texture2D = preload("res://assets/ui/title.png")
 const ENDING: Texture2D = preload("res://assets/ui/ending.png")
@@ -29,6 +29,7 @@ var _start: Vector2
 var _axis: int = 0
 var _leaving: bool = false
 var _pad: bool = false
+var _preview: AnimatedSprite2D
 
 
 func _ready() -> void:
@@ -58,6 +59,8 @@ func _process(delta: float) -> void:
 
 func _open(next: Page, initial: int = 0) -> void:
 	page = next
+	if _preview != null:
+		_preview.visible = next == Page.LOCKER
 	_chosen = initial
 	_time = 0.0
 	_canvas.visible = page != Page.CLOSED
@@ -74,9 +77,16 @@ func _open(next: Page, initial: int = 0) -> void:
 	_start = Vector2(87, 353) if title_screen else Vector2(468, 278)
 	match page:
 		Page.TITLE:
-			_items = ["START GAME", "HOW TO PLAY", "AUDIO", "DIFFICULTY"]
+			_start.y = 313
+			_items = ["START GAME", "HOW TO PLAY", "AUDIO", "DIFFICULTY", "LOCKER"]
 			if not OS.has_feature("web"):
 				_items.append("QUIT")
+		Page.LOCKER:
+			_start = Vector2(76, 245)
+			_items.assign(BrawlProfile.SUITS)
+			_items.append("BACK")
+			_chosen = Game.profile.suit
+			_update_preview()
 		Page.DIFFICULTY:
 			_items.clear()
 			for mode in Game.RULES.modes:
@@ -106,7 +116,7 @@ func _open(next: Page, initial: int = 0) -> void:
 
 func _back() -> void:
 	match page:
-		Page.CONTROLS, Page.AUDIO, Page.RESTART, Page.DIFFICULTY:
+		Page.CONTROLS, Page.AUDIO, Page.RESTART, Page.DIFFICULTY, Page.LOCKER:
 			_open(Page.TITLE if title_screen else Page.PAUSE, _from)
 		Page.PAUSE:
 			_open(Page.CLOSED)
@@ -118,11 +128,17 @@ func _back() -> void:
 func _activate() -> void:
 	var option: String = _items[_chosen]
 	Sound.effect(&"accept")
+	if page == Page.LOCKER and option != "BACK":
+		Game.profile.select(_chosen)
+		return
 	if page == Page.DIFFICULTY:
 		Game.difficulty = Game.RULES.modes[_chosen]
 		_back()
 		return
 	match option:
+		"LOCKER":
+			_from = _chosen
+			_open(Page.LOCKER)
 		"DIFFICULTY":
 			_from = _chosen
 			_open(Page.DIFFICULTY)
@@ -156,6 +172,8 @@ func _select(index: int) -> void:
 	var new_choice: int = posmod(index, _items.size())
 	if new_choice != _chosen:
 		_chosen = new_choice
+		if page == Page.LOCKER:
+			_update_preview()
 		Sound.effect(&"move")
 
 
@@ -227,7 +245,9 @@ func _draw_menu() -> void:
 		_canvas.draw_rect(Rect2(0, 0, 1280, 720), Color(0.018, 0.019, 0.09, 0.73))
 		_stripe(Vector2(411, 111), 454, 516, PINK, 42)
 		_stripe(Vector2(421, 101), 454, 520, INK, 42)
-	if page != Page.TITLE:
+	if page == Page.LOCKER:
+		_draw_locker()
+	elif page != Page.TITLE:
 		_heading()
 	for i in _items.size():
 		_row(i)
@@ -254,6 +274,7 @@ func _draw_ending() -> void:
 	_canvas.draw_string(LABEL, Vector2(78, 373), "to choose where she goes next.", HORIZONTAL_ALIGNMENT_LEFT, -1, 29, PAPER)
 	_canvas.draw_set_transform(Vector2.ZERO)
 	if _time > 0.9:
+		_draw_record(Vector2(78, 482))
 		_canvas.draw_string(TITLE, Vector2(77, 451), "SCORE  %06d" % Game.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 39, MINT)
 		_canvas.draw_string(LABEL, Vector2(328, 450), "LIVES  %d" % Game.lives, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, GOLD)
 	if _time > 1.65:
@@ -302,25 +323,25 @@ func _heading() -> void:
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 23, PAPER)
 		Page.LOST:
 			text = "GAME OVER"
+			_draw_record(Vector2(x, 379))
 			_canvas.draw_string(LABEL, Vector2(x, 303), "STAGE  %02d" % (Game.level_index + 1),
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
 			_canvas.draw_string(TITLE, Vector2(x, 351), "SCORE   %06d" % Game.score,
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 41, GOLD)
 		Page.CONTROLS:
 			text = "HOW TO PLAY"
-			var keys: Array[String] = ["WASD", "J", "K", "K   +   J", "L", "ESC"]
+			var keys: Array[String] = ["WASD", "J", "K", "K + J", "L", "U", "J  U", "J  J  U", "ESC"]
 			if _pad:
-				keys = ["STICK", "X", "A", "A   +   X", "Y", "START"]
-			var actions: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "JUMP KICK", "DODGE / ESCAPE STUN", "PAUSE"]
+				keys = ["STICK", "X", "A", "A + X", "Y", "B", "X  B", "X  X  B", "START"]
+			var actions: Array[String] = ["MOVE", "HIT / PICK UP / USE", "JUMP", "JUMP KICK", "DODGE / ESCAPE STUN",
+					"THROW UP CLOSE / LUNGE", "SWEEP BOTH SIDES", "SHIELD BREAKER", "PAUSE"]
 			for i in keys.size():
-				var at := Vector2(x, 268 + 36 * i)
+				var at := Vector2(x, 255 + 29 * i)
 				_canvas.draw_string(TITLE, at, keys[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, MINT)
 				_canvas.draw_string(LABEL, at + Vector2(107, 0), actions[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, PAPER)
-			_canvas.draw_string(LABEL, Vector2(x, 484), "Chain four hits to finish with an uppercut.",
+			_canvas.draw_string(LABEL, Vector2(x, 514), "Four hits finish with an uppercut.",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
-			_canvas.draw_string(LABEL, Vector2(x, 511), "Break a shield with an uppercut or jump kick.",
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
-			_canvas.draw_string(LABEL, Vector2(x, 538), "Steer your dodge or let go to switch lanes.",
+			_canvas.draw_string(LABEL, Vector2(x, 538), "Break a shield with an uppercut or jump kick.",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, GOLD)
 	_word(text, Vector2(x, 216), 71, PAPER)
 
@@ -337,6 +358,9 @@ func _row(i: int) -> void:
 		_canvas.draw_colored_polygon(PackedVector2Array([mark + Vector2(-11, -14), mark + Vector2(6, 0),
 				mark + Vector2(-14, 14)]), MINT)
 	var item: String = _items[i]
+	if page == Page.LOCKER and item != "BACK":
+		var status: String = "ON" if Game.profile.suit == i else ("USE" if Game.profile.unlocked(i) else "LOCKED")
+		_canvas.draw_string(LABEL, origin + Vector2(225, 32), status, HORIZONTAL_ALIGNMENT_RIGHT, 92, 22, tint if selected else MINT)
 	_canvas.draw_string(TITLE, origin + Vector2(22, 34), item, HORIZONTAL_ALIGNMENT_LEFT, WIDTH - 48, 31, tint)
 	if item == "DIFFICULTY":
 		_canvas.draw_string(LABEL, origin + Vector2(202, 32), Game.difficulty.title, HORIZONTAL_ALIGNMENT_RIGHT, 116, 24, tint if selected else MINT)
@@ -344,6 +368,68 @@ func _row(i: int) -> void:
 		var enabled: bool = Sound.music_enabled if item == "MUSIC" else Sound.effects_enabled
 		_canvas.draw_string(LABEL, origin + Vector2(WIDTH - 90, 33), "ON" if enabled else "OFF",
 				HORIZONTAL_ALIGNMENT_RIGHT, 68, 26, tint)
+
+
+func _draw_record(at: Vector2) -> void:
+	var profile := Game.profile
+	if not profile.active:
+		return
+	var label: String = "NEW BEST" if profile.new_record else "BEST"
+	var mode: String = Game.difficulty.title
+	_canvas.draw_string(LABEL, at, "%s   /   %s   %06d" % [mode, label, profile.best.get(mode, 0)],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MINT)
+
+
+func _update_preview() -> void:
+	if _preview == null:
+		_preview = AnimatedSprite2D.new()
+		_preview.sprite_frames = load("res://assets/sprites/heroine/heroine.tres") as SpriteFrames
+		_preview.position = Vector2(581, 338)
+		var mat := ShaderMaterial.new()
+		mat.shader = Actor.FLASH_SHADER
+		_preview.material = mat
+		_canvas.add_child(_preview)
+		_preview.play(&"idle")
+	var suit: int = _chosen if _chosen < BrawlProfile.SUITS.size() else Game.profile.suit
+	(_preview.material as ShaderMaterial).set_shader_parameter("suit", suit)
+
+
+func _draw_locker() -> void:
+	var profile := Game.profile
+	_canvas.draw_rect(Rect2(0, 0, 1280, 720), Color(INK, 0.89))
+	_stripe(Vector2(482, 141), 211, 416, PINK, 60)
+	_stripe(Vector2(472, 130), 210, 416, Color("#303559"), 60)
+	_word("LOCKER", Vector2(71, 139), 96, PAPER)
+	_canvas.draw_string(LABEL, Vector2(78, 213), "OUTFITS     /     %d OF %d" % [_unlocked_suits(), BrawlProfile.SUITS.size()],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 24, MINT)
+	if _chosen < BrawlProfile.SUITS.size():
+		var caption: String = "Equipped for the next run." if _chosen == profile.suit else "Select to equip."
+		if not profile.unlocked(_chosen):
+			caption = BrawlProfile.ACHIEVEMENTS[BrawlProfile.REQUIREMENTS[_chosen]][1]
+		_canvas.draw_string(LABEL, Vector2(79, 581), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, GOLD)
+	_canvas.draw_string(TITLE, Vector2(778, 100), "BEST SCORES", HORIZONTAL_ALIGNMENT_LEFT, -1, 37, GOLD)
+	for i in BrawlProfile.MODES.size():
+		var mode: String = BrawlProfile.MODES[i]
+		var pos := Vector2(781 + i * 146, 142)
+		_canvas.draw_string(LABEL, pos, mode, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, MINT)
+		_canvas.draw_string(TITLE, pos + Vector2(0, 38), "%06d" % profile.best.get(mode, 0), HORIZONTAL_ALIGNMENT_LEFT, -1, 35, PAPER)
+	_canvas.draw_string(TITLE, Vector2(778, 251), "ACHIEVEMENTS    %d / %d" % [profile.badges.size(), BrawlProfile.ACHIEVEMENTS.size()],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 37, GOLD)
+	for i in BrawlProfile.ACHIEVEMENTS.size():
+		var row: Array = BrawlProfile.ACHIEVEMENTS[i]
+		var won: bool = profile.badges.has(i)
+		var pos := Vector2(814, 303 + i * 60)
+		_stripe(pos - Vector2(32, 17), 15, 17, MINT if won else Color("#655978"), 5)
+		_canvas.draw_string(TITLE, pos, row[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, MINT if won else PAPER)
+		_canvas.draw_string(LABEL, pos + Vector2(0, 23), row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#c3c7da"))
+
+
+func _unlocked_suits() -> int:
+	var count: int = 0
+	for i in BrawlProfile.SUITS.size():
+		if Game.profile.unlocked(i):
+			count += 1
+	return count
 
 
 func _stripe(at: Vector2, w: float, h: float, tint: Color, skew: float = 12) -> void:

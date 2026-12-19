@@ -16,6 +16,9 @@
 [ext_resource type="Resource" path="res://data/props/newspaper_box.tres" id="14_newspaper_box"]
 [ext_resource type="Resource" path="res://data/props/trash_bin.tres" id="15_trash_bin"]
 [ext_resource type="Resource" path="res://data/props/supplies.tres" id="16_supplies"]
+[ext_resource type="Resource" path="res://data/props/window.tres" id="17_window"]
+[ext_resource type="Resource" path="res://data/props/locker.tres" id="18_locker"]
+[ext_resource type="Resource" path="res://data/enemies/vega.tres" id="duel"]
 
 [sub_resource type="Resource" id="Spawn_s1w1_1"]
 script = ExtResource("4_spawn")
@@ -186,23 +189,9 @@ side = 1
 depth = 0.45
 delay = 0.0
 
-[sub_resource type="Resource" id="Spawn_s6w2_2"]
-script = ExtResource("4_spawn")
-enemy = ExtResource("13_vice")
-side = 0
-depth = 0.88
-delay = 0.42
-
-[sub_resource type="Resource" id="Spawn_s6w2_3"]
-script = ExtResource("4_spawn")
-enemy = ExtResource("9_bike")
-side = 1
-depth = 0.12
-delay = 1.04
-
 [sub_resource type="Resource" id="Wave_s6_2"]
 script = ExtResource("3_wave")
-spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s6w2_1"), SubResource("Spawn_s6w2_2"), SubResource("Spawn_s6w2_3")])
+spawns = Array[ExtResource("4_spawn")]([SubResource("Spawn_s6w2_1")])
 
 [sub_resource type="Resource" id="Segment_6"]
 script = ExtResource("2_segment")
@@ -302,16 +291,47 @@ prop = ExtResource("14_newspaper_box")
 x = 6390
 depth = 0.72
 
+[sub_resource type="Resource" id="Prop_8"]
+script = ExtResource("6_placement")
+prop = ExtResource("17_window")
+x = 520
+depth = 0.04
+
+[sub_resource type="Resource" id="Prop_9"]
+script = ExtResource("6_placement")
+prop = ExtResource("18_locker")
+x = 2040
+depth = 0.55
+
+[sub_resource type="Resource" id="Prop_10"]
+script = ExtResource("6_placement")
+prop = ExtResource("17_window")
+x = 3030
+depth = 0.04
+
+[sub_resource type="Resource" id="Prop_11"]
+script = ExtResource("6_placement")
+prop = ExtResource("17_window")
+x = 4630
+depth = 0.04
+
+[sub_resource type="Resource" id="Prop_12"]
+script = ExtResource("6_placement")
+prop = ExtResource("18_locker")
+x = 5720
+depth = 0.78
+
 [resource]
 script = ExtResource("1_level")
 level_id = "ocean_drive"
 display_name = "OCEAN DRIVE"
 level_length = 7460
 challenge = ExtResource("7_rules")
+miniboss = ExtResource("duel")
 walk_top = 430.0
 walk_bottom = 680.0
 player_start = Vector2(300, 555)
 segments = Array[ExtResource("2_segment")]([SubResource("Segment_1"), SubResource("Segment_2"), SubResource("Segment_3"), SubResource("Segment_4"), SubResource("Segment_5"), SubResource("Segment_6")])
 layers = Array[ExtResource("5_layer")]([SubResource("Layer_sky"), SubResource("Layer_far"), SubResource("Layer_mid"), SubResource("Layer_main"), SubResource("Layer_props")])
 arena_texture_path = "res://assets/backgrounds/ocean_drive/arena.png"
-props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7")])
+props = Array[ExtResource("6_placement")]([SubResource("Prop_1"), SubResource("Prop_2"), SubResource("Prop_3"), SubResource("Prop_4"), SubResource("Prop_5"), SubResource("Prop_6"), SubResource("Prop_7"), SubResource("Prop_8"), SubResource("Prop_9"), SubResource("Prop_10"), SubResource("Prop_11"), SubResource("Prop_12")])

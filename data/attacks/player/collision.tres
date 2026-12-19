@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "collision"
+damage = 12
+animation = &""
+frame_durations = PackedFloat32Array(0.06, 0.24, 0.16)
+active_frames = PackedInt32Array(1)
+hitbox_rect = Rect2(-38, -134, 76, 115)
+knockback = 315.0
+knockdown = true
+hitstop = 0.063
+guard_break = true

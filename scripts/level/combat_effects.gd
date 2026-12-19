@@ -6,18 +6,97 @@ extends Node2D
 const GUARD := Color("#4db4ff")
 const INK := FightPanel.INK
 const PAPER := FightPanel.PAPER
+const STYLE: ImpactStyle = preload("res://data/impacts.tres")
+
+var _slow_left: float
+var _cooldown: float
+var _normal_speed: float
 const SPARK := [1.25, 0.6, 0.92, 0.45, 0.8, 1.06, 0.48, 0.78, 1.14, 0.61, 0.89]
 
 
 func _ready() -> void:
 	Events.hit_landed.connect(_on_hit)
 	Events.pickup_collected.connect(_on_pickup)
+	Events.glass_broken.connect(_on_glass)
+
+
+func _physics_process(delta: float) -> void:
+	var real_delta: float = delta / Engine.time_scale
+	_cooldown = maxf(0, _cooldown - real_delta)
+	if _slow_left > 0:
+		_slow_left -= real_delta
+		if _slow_left <= 0:
+			Engine.time_scale = _normal_speed
+
+
+func _exit_tree() -> void:
+	if _slow_left > 0:
+		Engine.time_scale = _normal_speed
+
+
+func _heavy(contact: Vector2, knockout: bool) -> void:
+	var camera := get_viewport().get_camera_2d() as BeatCamera
+	if camera != null:
+		camera.shake(STYLE.knockout if knockout else STYLE.impact, STYLE.shake_duration)
+	var pulse := Node2D.new()
+	add_child(pulse)
+	pulse.global_position = contact
+	pulse.draw.connect(_draw_pulse.bind(pulse, knockout))
+	var tween := pulse.create_tween()
+	tween.tween_method(_paint_burst.bind(pulse), 0.0, 1.0, 0.36)
+	tween.tween_callback(pulse.queue_free)
+	if knockout and _cooldown <= 0.0 and _slow_left <= 0.0:
+		_normal_speed = Engine.time_scale
+		Engine.time_scale = _normal_speed * STYLE.time_scale
+		_slow_left = STYLE.slow_duration
+		_cooldown = STYLE.slow_interval
+		Sound.effect(&"finish", -3)
+
+
+func _draw_pulse(pulse: Node2D, knockout: bool) -> void:
+	var t: float = 1 - pulse.modulate.a
+	if t > 0.98:
+		return
+	var radius: float = lerpf(22, 151 if knockout else 116, sqrt(t))
+	pulse.draw_arc(Vector2.ZERO, radius, 0, TAU, 48, Color(PAPER, 0.78), 5 * (1 - t) + 1, true)
+	for i in 15:
+		var d := Vector2.from_angle(TAU * i / 15)
+		var a := d * radius
+		var end := a + d * (1 - t) * (48 + i * 29 % 70)
+		var edge := d.orthogonal() * (4 + i % 3)
+		pulse.draw_colored_polygon(PackedVector2Array([a - edge, a + edge, end]), FightPanel.PINK if knockout else FightPanel.MINT)
+
+
+func _on_glass(at: Vector2, width: float) -> void:
+	var glass := Node2D.new()
+	add_child(glass)
+	glass.global_position = at
+	glass.draw.connect(_draw_glass.bind(glass, width))
+	var tween := glass.create_tween()
+	tween.tween_method(_paint_burst.bind(glass), 0.0, 1.0, STYLE.shard_duration)
+	tween.tween_callback(glass.queue_free)
+
+
+func _draw_glass(glass: Node2D, width: float) -> void:
+	var t: float = 1.0 - glass.modulate.a
+	for i in (32 if width > 50 else 15):
+		var dx: float = sin(i * 14.87)
+		var p := Vector2(dx * (width * 0.38 + t * 90), t * (315 * t - 60 - (i * 67) % 201))
+		glass.draw_set_transform(p, i + t * dx * TAU)
+		glass.draw_colored_polygon(PackedVector2Array([Vector2(-5, 0), Vector2(4, 2), Vector2(i % 7, -14)]),
+				PAPER if i % 3 == 0 else StreetArt.ICE)
 
 
 func _on_hit(attacker: Actor, target: Actor, attack: AttackData, blocked: bool) -> void:
 	var body: Rect2 = target.hurtbox.get_global_rect()
 	var strike: Rect2 = attacker.hitbox.get_global_rect()
 	var contact: Vector2 = strike.get_center().clamp(body.position, body.end)
+	if attack.name in ["collision", "bottle"]:
+		contact = body.get_center()
+	if not blocked and not target is Breakable:
+		var ko: bool = target is Enemy and not target.is_alive()
+		if ko or attack.knockdown or attack.name in ["club", "drive"]:
+			_heavy(contact, ko)
 	# Для удара по низкому ящику привязываемся к рисунку, а не к хёртбоксу в рост человека.
 	if target is Breakable:
 		contact.y = maxf(contact.y, target.global_position.y - (target as Breakable).data.body_size.y * 0.8)
@@ -67,7 +146,9 @@ func _on_pickup(data: PickupData, collector: Node2D) -> void:
 	var cash: bool = data.kind == PickupData.Kind.SCORE
 	var reward := Label.new()
 	reward.text = "+%d" % data.amount
-	if not cash and collector is Actor:
+	if data.is_weapon():
+		reward.text = data.display_name
+	elif not cash and collector is Actor:
 		var fighter := collector as Actor
 		reward.text = "FULL HP" if fighter.health == fighter.stats.max_health else "+%d HP" % data.amount
 	reward.add_theme_font_override("font", FightPanel.TITLE)

@@ -51,7 +51,9 @@ func collect(collector: Actor) -> void:
 	if _collected:
 		return
 	_collected = true
-	if data.kind == PickupData.Kind.HEAL:
+	if data.is_weapon() and collector is Player:
+		(collector as Player).equip(data)
+	elif data.kind == PickupData.Kind.HEAL:
 		collector.heal(data.amount)
 		print("Подобран %s: +%d HP" % [data.display_name, data.amount])
 	else:
@@ -69,6 +71,14 @@ func _draw() -> void:
 	if _time < POP_TIME:
 		var t: float = _time / POP_TIME
 		lift += POP_HEIGHT * 4.0 * t * (1.0 - t)
+	if data.is_weapon():
+		draw_set_transform(Vector2(-22, -lift - 12), -0.28)
+		StreetArt.weapon(self, data.kind)
+		draw_set_transform(Vector2.ZERO)
+		var key: String = "J" if Input.get_connected_joypads().is_empty() else "X"
+		draw_circle(Vector2(0, -lift - 48), 13, FightPanel.INK)
+		draw_string(FightPanel.TITLE, Vector2(-11, -lift - 41), key, HORIZONTAL_ALIGNMENT_CENTER, 22, 19, FightPanel.GOLD)
+		return
 	if _texture != null:
 		var k: float = data.sprite_height / float(_texture.get_height())
 		var tex_size := Vector2(_texture.get_width(), _texture.get_height()) * k

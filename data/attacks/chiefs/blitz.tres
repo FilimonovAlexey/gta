@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+name = "blitz"
+damage = 8
+animation = &"attack"
+frame_durations = PackedFloat32Array(0.22, 0.37, 0.27, 0.08, 0.08)
+active_frames = PackedInt32Array(2)
+hitbox_rect = Rect2(4, -165, 124, 126)
+knockback = 115.0
+knockdown = false
+hitstop = 0.053
+lunge_speed = 985.0

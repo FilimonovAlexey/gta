@@ -34,6 +34,12 @@ signal segment_cleared(index: int)
 ## Камера встала в арене босса.
 @warning_ignore("unused_signal")
 signal boss_arena_reached
+
+@warning_ignore("unused_signal")
+signal duel_started(segment: int)
+
+@warning_ignore("unused_signal")
+signal glass_broken(at: Vector2, width: float)
 ## Командир повержен и анимация победы завершилась.
 @warning_ignore("unused_signal")
 signal campaign_cleared

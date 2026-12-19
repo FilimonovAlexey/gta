@@ -34,6 +34,7 @@ const TITLE_TIME: float = 2.0
 
 var phase: Phase = Phase.MOVING
 var boss: Commander
+var _duel_pending: bool
 ## Индекс текущего (или следующего, если камера едет) сегмента.
 var segment_index: int = 0
 ## Индекс текущей волны сегмента.
@@ -69,9 +70,14 @@ func _physics_process(delta: float) -> void:
 	if hud != null and hud.is_go_visible():
 		if camera.global_position.x - _release_x >= GO_HIDE_DISTANCE or camera.locked:
 			hud.hide_go()
-	# Машина или груз могут одновременно обнулить здоровье героини и последнего врага.
-	# Сначала даём завершиться нокауту, чтобы не сменить уровень на последней жизни.
-	if phase != Phase.WAVES or (camera.target != null and not camera.target.is_alive()):
+	# Ловушка или уже выпущенная бутылка могут закончить бой во время нокаута.
+	# На последней жизни решение остаётся за экраном поражения.
+	if camera.target != null and not camera.target.is_alive():
+		return
+	if _duel_pending:
+		_finish_duel()
+		return
+	if phase != Phase.WAVES:
 		return
 	_wave_time += delta
 	_spawn_due()
@@ -85,7 +91,10 @@ func _physics_process(delta: float) -> void:
 		if alive <= threshold:
 			_start_wave(wave_index + 1)
 	elif alive == 0:
-		_clear_segment()
+		if segment_index == level_data.segments.size() - 1 and level_data.miniboss != null:
+			_start_duel(segment, level_data.miniboss)
+		else:
+			_clear_segment()
 
 
 func count_alive_enemies() -> int:
@@ -110,7 +119,7 @@ func _on_stop_reached() -> void:
 		return
 	var segment: LevelSegment = level_data.segments[segment_index]
 	if segment.is_boss_arena:
-		_start_boss(segment)
+		_start_duel(segment, level_data.challenge.boss)
 		return
 	if not segment.banner_text.is_empty() and hud != null:
 		hud.flash_banner(segment.banner_text, TITLE_TIME)
@@ -123,30 +132,40 @@ func _on_stop_reached() -> void:
 		_start_wave(0)
 
 
-func _start_boss(segment: LevelSegment) -> void:
+func _start_duel(segment: LevelSegment, rules: CommanderData) -> void:
 	phase = Phase.BOSS
+	Events.duel_started.emit(segment_index)
 	print("Арена босса (x = %d)" % segment.lock_x)
 	boss = COMMANDER.instantiate() as Commander
-	boss.data = level_data.challenge.boss
-	spawner.street.spawn_actor(boss, Vector2(segment.lock_x + 448, level_data.depth_to_y(0.5)))
+	boss.data = rules
+	var side: int = -1 if camera.target.position.x > segment.lock_x else 1
+	spawner.street.spawn_actor(boss, Vector2(segment.lock_x + 448 * side, level_data.depth_to_y(0.5)))
+	boss.facing = -side
 	boss.set_walk_bounds(camera.get_view_rect().grow(-camera.screen_margin).intersection(spawner.street.get_walk_bounds()))
-	boss.died.connect(_boss_defeated, CONNECT_ONE_SHOT)
+	boss.died.connect(_finish_duel, CONNECT_ONE_SHOT)
 	if hud != null:
 		var bar := CommanderBar.new()
 		bar.boss = boss
 		bar.position = Vector2(640, 18)
 		hud.add_child(bar)
-		hud.flash_banner(segment.banner_text, TITLE_TIME, "FINAL FIGHT")
+		hud.flash_banner(rules.display_name, TITLE_TIME, "FINAL FIGHT" if segment.is_boss_arena else "DUEL")
 		boss.phase_changed.connect(_announce_phase)
 	Sound.showdown()
-	Events.boss_arena_reached.emit()
+	if segment.is_boss_arena:
+		Events.boss_arena_reached.emit()
 
 
 func _announce_phase(number: int) -> void:
 	hud.flash_banner("PHASE %d" % number, 0.96)
 
 
-func _boss_defeated() -> void:
+func _finish_duel() -> void:
+	_duel_pending = not camera.target.is_alive()
+	if _duel_pending:
+		return
+	if not level_data.segments[segment_index].is_boss_arena:
+		_clear_segment()
+		return
 	phase = Phase.CLEARED
 	Events.segment_cleared.emit(segment_index)
 	Events.level_cleared.emit()
@@ -204,8 +223,14 @@ func _finish_level() -> void:
 	phase = Phase.CLEARED
 	print("Уровень пройден: %s" % level_data.level_id)
 	Events.level_cleared.emit()
+	var recovered: int = 0
+	if level_data.miniboss != null and Game.level_index == Game.LEVELS.size() - 2:
+		recovered = mini(Game.difficulty.comeback, maxi(0, Game.difficulty.lives - Game.lives))
+		if recovered > 0:
+			Game.lives += recovered
+			print("Перед портом возвращено жизней: ", recovered)
 	if hud != null:
-		hud.show_banner("STAGE CLEAR")
+		hud.show_banner("STAGE CLEAR", "+%d LIFE" % recovered if recovered > 0 else "")
 	# Через подключение, а не await: если уровень сменят раньше (F2–F6), связь пропадёт вместе с узлом.
 	get_tree().create_timer(LEVEL_CLEAR_DELAY, false).timeout.connect(_on_level_clear_timeout)
 

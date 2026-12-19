@@ -23,7 +23,8 @@ LEFT, RIGHT = 0, 1
 ENEMIES = {name: f"res://data/enemies/{name}.tres"
            for name in ("patrol", "bike", "riot", "bruiser", "ranger", "vice")}
 PROPS = {name: f"res://data/props/{name}.tres"
-         for name in ("crate", "trash_bin", "newspaper_box", "supplies")}
+         for name in ("crate", "trash_bin", "newspaper_box", "supplies", "locker", "cooler", "window")}
+CHIEFS = {"cellblock": "warden", "yard": "bolt", "everglades": "marsh", "ocean_drive": "vega"}
 
 
 def left(enemy: str, depth: float, delay: float = 0.0) -> tuple:
@@ -42,7 +43,7 @@ ENCOUNTERS = {
         (3040, [[right("bruiser", .54)], [left("patrol", .3)]]),
         (4070, [[left("patrol", .7), right("bruiser", .28, .75)]]),
         (5110, [[right("patrol", .8), right("patrol", .28, .6)],
-                [left("bruiser", .5), right("patrol", .12, 1.4)]])
+                [left("bruiser", .5)]])
     ],
     "yard": [
         (1240, [[left("bike", .65), right("bike", .24, .85)]]),
@@ -50,7 +51,7 @@ ENCOUNTERS = {
         (3730, [[right("patrol", .24), left("bike", .82, .4)], [right("riot", .6)]]),
         (4750, [[left("bruiser", .35), left("patrol", .72, .8), right("bike", .5, 1.45)]]),
         (5880, [[right("riot", .6), left("bike", .22, 1.2)],
-                [right("bruiser", .17), left("patrol", .85, .68)]])
+                [right("bruiser", .17)]])
     ],
     "everglades": [
         (1010, [[right("ranger", .34)], [left("ranger", .75)]]),
@@ -58,7 +59,7 @@ ENCOUNTERS = {
         (3390, [[right("ranger", .15), right("ranger", .88, .65)], [left("bruiser", .55)]]),
         (4670, [[left("riot", .68), right("ranger", .26, .52), left("patrol", .15, 1.35)]]),
         (6120, [[left("bike", .34), right("bike", .72, .27)],
-                [left("ranger", .2), right("bruiser", .6, .86), right("ranger", .88, 1.82)]])
+                [left("ranger", .2)]])
     ],
     "ocean_drive": [
         (1090, [[left("vice", .7)], [right("bike", .31)]]),
@@ -67,7 +68,7 @@ ENCOUNTERS = {
         (4340, [[right("bruiser", .4), left("bike", .65, .26)], [left("vice", .14)]]),
         (5460, [[right("riot", .55), right("vice", .18, .85), left("bike", .76, 1.35)]]),
         (6820, [[left("patrol", .2), right("bruiser", .74, .85)],
-                [right("vice", .45), left("vice", .88, .42), right("bike", .12, 1.04)]])
+                [right("vice", .45)]])
     ],
     "port": [
         (1060, [[right("bruiser", .56), left("ranger", .16, .57)]]),
@@ -89,6 +90,15 @@ PROP_SPOTS = {
 
 
 # Уровни по сюжету. placeholders: (sky, far, mid, main, front) — (стиль, цвет).
+GEAR = {
+    "cellblock": [(710, .18, "locker"), (1790, .5, "cooler"), (4310, .65, "locker")],
+    "yard": [(537, .52, "cooler"), (1930, .6, "locker"), (5010, .16, "locker")],
+    "everglades": [(810, .65, "locker"), (1930, .19, "cooler"), (4340, .32, "cooler")],
+    "ocean_drive": [(520, .04, "window"), (2040, .55, "locker"), (3030, .04, "window"),
+                    (4630, .04, "window"), (5720, .78, "locker")],
+    "port": [(458, .38, "cooler"), (2070, .58, "locker"), (4030, .86, "locker")],
+}
+
 LEVELS = [
     {"id": "cellblock", "name": "CELLBLOCK", "boss": False, "props": ("crate", "trash_bin"),
      "main": ["escape_a.png", "escape_b.png", "escape_c.png"],
@@ -130,9 +140,14 @@ def build(level: dict, floor_lines: dict) -> str:
     assert not level["boss"] or segments[-1][0] < arena_x
     ext.append(("Resource", f"res://data/challenges/{lid}.tres", "7_rules"))
     ids = {}
-    for name, path in list(ENEMIES.items()) + [(p, PROPS[p]) for p in (*level["props"], "supplies")]:
+    objects = [*level["props"], "supplies", *dict.fromkeys(spot[2] for spot in GEAR[lid])]
+    for name, path in list(ENEMIES.items()) + [(p, PROPS[p]) for p in objects]:
         ids[name] = f"{len(ext) + 1}_{name}"
         ext.append(("Resource", path, ids[name]))
+    duel = ""
+    if lid in CHIEFS:
+        ext.append(("Resource", f"res://data/enemies/{CHIEFS[lid]}.tres", "duel"))
+        duel = '\nminiboss = ExtResource("duel")'
     subs: list[str] = []
 
     def sub(rid: str, body: str) -> str:
@@ -170,7 +185,7 @@ def build(level: dict, floor_lines: dict) -> str:
         layer_refs.append(sub(f"Layer_{name.lower()}", body))
 
     prop_refs = []
-    for pi, spot in enumerate(PROP_SPOTS[lid], 1):
+    for pi, spot in enumerate(PROP_SPOTS[lid] + GEAR[lid], 1):
         x, depth = spot[:2]
         kind = spot[2] if len(spot) == 3 else level["props"][(pi - 1) % 2]
         prop_refs.append(sub(f"Prop_{pi}", f'script = ExtResource("6_placement")\nprop = ExtResource("{ids[kind]}")\nx = {x}\ndepth = {depth}'))
@@ -184,7 +199,7 @@ script = ExtResource("1_level")
 level_id = "{lid}"
 display_name = "{level['name']}"
 level_length = {arena_x + 640}
-challenge = ExtResource("7_rules")
+challenge = ExtResource("7_rules"){duel}
 walk_top = {walk_top}
 walk_bottom = {walk_bottom}
 player_start = Vector2(300, {round((walk_top + walk_bottom) / 2)})

@@ -29,6 +29,7 @@ func _ready() -> void:
 
 
 func setup(data: LevelData, player: Player) -> void:
+	Game.profile.earned.connect(_on_earned)
 	var panel := FightPanel.new()
 	add_child(panel)
 	panel.setup(data, player)
@@ -42,6 +43,28 @@ func setup(data: LevelData, player: Player) -> void:
 		set_process_unhandled_input(true)
 	else:
 		set_process_unhandled_input(false)
+
+
+func _on_earned(index: int) -> void:
+	var toast := Node2D.new()
+	toast.position = Vector2(1500, 625)
+	add_child(toast)
+	toast.draw.connect(_draw_award.bind(toast, index))
+	var tween := create_tween()
+	tween.tween_property(toast, "position:x", 962.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(1.8)
+	tween.tween_property(toast, "modulate:a", 0.0, 0.25)
+	tween.tween_callback(toast.queue_free)
+
+
+func _draw_award(n: Node2D, index: int) -> void:
+	n.draw_rect(Rect2(4, 5, 288, 68), PINK)
+	n.draw_rect(Rect2(0, 0, 288, 68), INK)
+	n.draw_rect(Rect2(0, 0, 6, 68), GOLD)
+	var suit: int = BrawlProfile.REQUIREMENTS.find(index)
+	var sub: String = "OUTFIT   /   " + BrawlProfile.SUITS[suit] if suit > 0 else "ACHIEVEMENT UNLOCKED"
+	n.draw_string(FightPanel.LABEL, Vector2(20, 25), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, FightPanel.MINT)
+	n.draw_string(FONT, Vector2(19, 55), BrawlProfile.ACHIEVEMENTS[index][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 29, GOLD)
 
 
 func show_go() -> void:
@@ -120,12 +143,13 @@ func _draw_go() -> void:
 
 func _draw_tips() -> void:
 	var pad: bool = not Input.get_connected_joypads().is_empty()
-	var actions: Array[String] = ["STICK" if pad else "WASD", "X" if pad else "J", "A" if pad else "K", "Y" if pad else "L"]
-	var verbs: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "DODGE"]
-	_tips.draw_colored_polygon(PackedVector2Array([Vector2(-275, -21), Vector2(289, -21),
-			Vector2(275, 21), Vector2(-289, 21)]), Color(INK, 0.93))
+	var actions: Array[String] = ["STICK" if pad else "WASD", "X" if pad else "J", "A" if pad else "K",
+			"Y" if pad else "L", "B" if pad else "U"]
+	var verbs: Array[String] = ["MOVE", "ATTACK / PICK UP", "JUMP", "DODGE", "THROW / LUNGE"]
+	_tips.draw_colored_polygon(PackedVector2Array([Vector2(-368, -21), Vector2(382, -21),
+			Vector2(368, 21), Vector2(-382, 21)]), Color(INK, 0.93))
 	for i in actions.size():
-		var x: float = [-265.0, -126.0, 63.0, 168.0][i]
+		var x: float = [-354.0, -215.0, -26.0, 79.0, 188.0][i]
 		var width: float = 60.0 if i == 0 else 28.0
 		_tips.draw_rect(Rect2(x, -13, width, 26), GOLD)
 		_tips.draw_string(FightPanel.LABEL, Vector2(x, 7), actions[i], HORIZONTAL_ALIGNMENT_CENTER, width, 19, INK)
@@ -137,7 +161,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not (event.is_action_pressed("move_right") or event.is_action_pressed("move_down")
 			or event.is_action_pressed("move_left") or event.is_action_pressed("move_up")
-			or event.is_action_pressed("attack") or event.is_action_pressed("jump") or event.is_action_pressed("special")):
+			or event.is_action_pressed("attack") or event.is_action_pressed("power")
+			or event.is_action_pressed("jump") or event.is_action_pressed("special")):
 		return
 	set_process_unhandled_input(false)
 	var fade := create_tween()

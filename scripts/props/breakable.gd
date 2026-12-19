@@ -28,6 +28,7 @@ var durability: int = 0
 var _shake_time: float = 0.0
 ## Спрайт предмета (null — плейсхолдер-прямоугольник).
 var _sprite: Sprite2D
+var _display: Node2D
 
 
 func _ready() -> void:
@@ -44,12 +45,35 @@ func _ready() -> void:
 	health = durability
 	_apply_size()
 	_setup_sprite()
+	if data.prop_type == "window":
+		_display = Node2D.new()
+		visual.add_child(_display)
+		add_to_flash_material(_display)
+		_display.draw.connect(_draw_display)
+		body.hide()
+	elif data.prop_type in ["locker", "cooler"]:
+		var badge := Node2D.new()
+		visual.add_child(badge)
+		badge.position = Vector2(0, -data.body_size.y * 0.45)
+		badge.draw.connect(_draw_badge.bind(badge))
+		died.connect(badge.hide)
 	if data.prop_type == "supplies":
 		var mark := Node2D.new()
 		visual.add_child(mark)
 		mark.position = Vector2(-3, -data.body_size.y * 0.48)
 		mark.draw.connect(_draw_aid.bind(mark))
 		died.connect(mark.hide)
+
+
+func _draw_badge(mark: Node2D) -> void:
+	mark.draw_circle(Vector2.ZERO, 23, FightPanel.INK)
+	mark.draw_arc(Vector2.ZERO, 22, 0, TAU, 32, FightPanel.GOLD, 2, true)
+	mark.draw_set_transform(Vector2(-12, 8), -0.63, Vector2.ONE * 0.48)
+	StreetArt.weapon(mark, data.drops[0].kind)
+
+
+func _draw_display() -> void:
+	StreetArt.display_case(_display, durability)
 
 
 func _draw_aid(mark: Node2D) -> void:
@@ -68,6 +92,8 @@ func take_hit(attack: AttackData, attacker: Actor) -> HitResult:
 	if not can_be_hit():
 		return HitResult.IGNORED
 	durability -= 1
+	if _display != null:
+		_display.queue_redraw()
 	health = maxi(durability, 0)
 	health_changed.emit(health, data.hits_to_break)
 	freeze(attack.hitstop)
@@ -88,13 +114,23 @@ func _update_visual() -> void:
 	var k: float = _shake_time / SHAKE_TIME
 	visual.position.x = sin(_shake_time * 90.0) * SHAKE_AMPLITUDE * k
 	facing_mark.visible = false
-	if _sprite != null:
+	if _sprite != null or _display != null:
 		# Картинка предмета вместо прямоугольника (Actor включает Body, когда нет SpriteFrames).
 		body.visible = false
 
 
 func _break_apart(attacker: Actor) -> void:
 	_spawn_drop()
+	if _display != null:
+		# Пустая рама остаётся на улице, стекло осыпается отдельно.
+		reaction = Reaction.DEAD
+		visual.position = Vector2.ZERO
+		_flash_material.set_shader_parameter("flash_amount", 0.0)
+		hurtbox.collision_layer = 0
+		set_physics_process(false)
+		Events.glass_broken.emit(global_position - Vector2(0, 110), data.body_size.x)
+		died.emit()
+		return
 	if _sprite != null and ResourceLoader.exists(data.broken_texture_path):
 		_set_sprite_texture(load(data.broken_texture_path) as Texture2D)
 	var away: float = 1.0 if global_position.x >= attacker.global_position.x else -1.0

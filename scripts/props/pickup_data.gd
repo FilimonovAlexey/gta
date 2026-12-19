@@ -2,7 +2,10 @@ class_name PickupData
 extends Resource
 ## Бонус, выпадающий из разрушаемого предмета. Файлы — data/pickups/*.tres.
 
-enum Kind { HEAL, SCORE }
+enum Kind { HEAL, SCORE, BATON, BOTTLE }
+
+func is_weapon() -> bool:
+	return kind in [Kind.BATON, Kind.BOTTLE]
 
 ## Что даёт: здоровье или очки.
 @export var kind: Kind = Kind.HEAL
